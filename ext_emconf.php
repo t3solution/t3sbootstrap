@@ -14,7 +14,7 @@ $EM_CONF[$_EXTKEY] = [
    'title' => 'Bootstrap Components',
    'description' => 'Startup extension to use bootstrap 5 classes, components and more out of the box. Example and info: [www.t3sbootstrap.de](https://www.t3sbootstrap.de)',
    'category' => 'templates',
-   'version' => '5.3.61',
+   'version' => '5.3.62',
    'state' => 'stable',
    'author' => 'Helmut Hackbarth',
    'author_email' => 'typo3@t3solution.de',
@@ -32,7 +32,7 @@ $EM_CONF[$_EXTKEY] = [
    ],
    'autoload' => [
         'psr-4' => [
-            'T3sbs\\T3sbootstrap\\' => 'Classes/',
+            'T3SBS\\T3sbootstrap\\' => 'Classes/',
         ],
     ],
 ];

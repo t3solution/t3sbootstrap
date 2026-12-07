@@ -26,6 +26,7 @@ defined('TYPO3') or die();
     ExtensionManagementUtility::addTypoScriptConstants('bootstrap.ext.kesearch = 0');
     ExtensionManagementUtility::addTypoScriptConstants('bootstrap.ext.iconpack = 0');
     ExtensionManagementUtility::addTypoScriptConstants('bootstrap.extconf.imgCopyright = 0');
+    ExtensionManagementUtility::addTypoScriptConstants('bootstrap.extconf.aiLabel = 0');
     ExtensionManagementUtility::addTypoScriptConstants('bootstrap.extconf.linkHoverEffect = 0');
     ExtensionManagementUtility::addTypoScriptConstants('bootstrap.extconf.lazyLoad = 0');
     ExtensionManagementUtility::addTypoScriptConstants('bootstrap.extconf.animateCss = 0');
@@ -33,9 +34,7 @@ defined('TYPO3') or die();
     ExtensionManagementUtility::addTypoScriptConstants('bootstrap.extconf.spacing = 0');
     ExtensionManagementUtility::addTypoScriptConstants('bootstrap.extconf.color = 0');
     ExtensionManagementUtility::addTypoScriptConstants('bootstrap.extconf.cTypeClass = 0');
-    ExtensionManagementUtility::addTypoScriptConstants('bootstrap.extconf.customSectionOrder = 0');
     ExtensionManagementUtility::addTypoScriptConstants('bootstrap.extconf.fontawesomepagetitle = 0');
-	ExtensionManagementUtility::addTypoScriptConstants('bootstrap.extconf.fontawesomeCss = 0');
     ExtensionManagementUtility::addTypoScriptConstants('bootstrap.extconf.navbarmodal = 0');
     ExtensionManagementUtility::addTypoScriptConstants('bootstrap.extconf.supraheader = 0');
     ExtensionManagementUtility::addTypoScriptConstants('bootstrap.extconf.speakingID = 0');
@@ -122,6 +121,11 @@ defined('TYPO3') or die();
     if (array_key_exists('linkHoverEffect', $extconf) && $extconf['linkHoverEffect'] === '1') {
         ExtensionManagementUtility::addTypoScriptConstants('bootstrap.extconf.linkHoverEffect = 1');
     }
+    // Optional ai label (FAL)
+    if (array_key_exists('aiLabel', $extconf) && ($extconf['aiLabel'] === '1' || $extconf['aiLabel'] === '2')) {
+        ExtensionManagementUtility::addTypoScriptConstants('bootstrap.extconf.aiLabel = ' . $extconf['aiLabel']);
+    }
+
     // Optional Copyright notice (FAL)
     if (array_key_exists('imgCopyright', $extconf) && $extconf['imgCopyright'] === '1') {
         ExtensionManagementUtility::addTypoScriptConstants('bootstrap.extconf.imgCopyright = 1');
@@ -135,10 +139,6 @@ defined('TYPO3') or die();
 	// Optional icon in page title
 	if (array_key_exists('fontawesomepagetitle', $extconf) && $extconf['fontawesomepagetitle'] === '1') {
 	    ExtensionManagementUtility::addTypoScriptConstants('bootstrap.extconf.fontawesomepagetitle = 1');
-	}
-	// Optional fontawesome min
-	if (array_key_exists('fontawesomeCss', $extconf) && $extconf['fontawesomeCss'] === '1') {
-	    ExtensionManagementUtility::addTypoScriptConstants('bootstrap.extconf.fontawesomeCss = 1');
 	}
     // Optional lazyLoad
     if (array_key_exists('lazyLoad', $extconf)) {

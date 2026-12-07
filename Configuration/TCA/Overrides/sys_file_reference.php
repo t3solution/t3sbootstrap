@@ -159,6 +159,23 @@ $tempSysFileReferenceColumns = [
             'default' => 'start'
         ]
     ],
+    'tx_t3sbootstrap_ai_label' => [
+        'exclude' => 1,
+        'label' => $dbModel.'.t3sbootstrapSysfileAilabel',
+        'description' => $dbModel.'.t3sbootstrapSysfileAilabel.description',
+        'config' => [
+            'type' => 'select',
+            'renderType' => 'selectSingle',
+            'items' => [
+                ['label' => $dbModel.'.t3sbootstrapSysfileAilabel.item1', 'value' => ''],
+                ['label' => $dbModel.'.t3sbootstrapSysfileAilabel.item2', 'value' => 'none'],
+                ['label' => $dbModel.'.t3sbootstrapSysfileAilabel.item3', 'value' => 'basic'],
+                ['label' => $dbModel.'.t3sbootstrapSysfileAilabel.item4', 'value' => 'generated'],
+                ['label' => $dbModel.'.t3sbootstrapSysfileAilabel.item5', 'value' => 'modified'],
+            ],
+            'default' => '',
+        ],
+    ],
     'tx_t3sbootstrap_copyright' => [
         'exclude' => 1,
         'label' => $dbModel.'.t3sbootstrapSysfileCopyright',
@@ -335,6 +352,10 @@ ExtensionManagementUtility::addFieldsToPalette('sys_file_reference', 'imageoverl
 ExtensionManagementUtility::addFieldsToPalette('sys_file_reference', 'imageoverlayPalette', '--linebreak--,tx_t3sbootstrap_extra_class', 'after:tx_t3sbootstrap_description_align');
 
 ExtensionManagementUtility::addFieldsToPalette('sys_file_reference', 'imageoverlayPalette', '--linebreak--,tx_t3sbootstrap_extra_imgclass', 'after:tx_t3sbootstrap_extra_class');
+
+if (array_key_exists('aiLabel', $extconf) && $extconf['aiLabel']) {
+    ExtensionManagementUtility::addFieldsToPalette('sys_file_reference', 'imageoverlayPalette', '--linebreak--,tx_t3sbootstrap_ai_label', 'after:tx_t3sbootstrap_extra_imgclass');
+}
 
 if (array_key_exists('imgCopyright', $extconf) && $extconf['imgCopyright']) {
     ExtensionManagementUtility::addFieldsToPalette('sys_file_reference', 'imageoverlayPalette', '--linebreak--,tx_t3sbootstrap_copyright', 'after:tx_t3sbootstrap_extra_imgclass');

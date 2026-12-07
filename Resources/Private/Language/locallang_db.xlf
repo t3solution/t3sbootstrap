@@ -2067,6 +2067,54 @@
 			</segment>
 		</unit>
 		
+		<unit id="tx_t3sbootstrap_domain_model_config.t3sbootstrapSysfileAilabel">
+			<segment>
+				<source>AI label</source>
+			</segment>
+		</unit>
+
+		<unit id="tx_t3sbootstrap_domain_model_config.t3sbootstrapSysfileAilabel.description">
+			<segment>
+				<source>How the picture came about. Set it on the file in the file list - it is then used everywhere the picture appears. Here you can override it for this one place.</source>
+			</segment>
+		</unit>
+
+		<unit id="tx_t3sbootstrap_domain_model_config.t3sbootstrapSysfileAilabel.file.description">
+			<segment>
+				<source>How the picture came about. Used everywhere the picture appears, unless a single use overrides it.</source>
+			</segment>
+		</unit>
+
+		<unit id="tx_t3sbootstrap_domain_model_config.t3sbootstrapSysfileAilabel.item1">
+			<segment>
+				<source>like the file</source>
+			</segment>
+		</unit>
+
+		<unit id="tx_t3sbootstrap_domain_model_config.t3sbootstrapSysfileAilabel.item2">
+			<segment>
+				<source>no label</source>
+			</segment>
+		</unit>
+
+		<unit id="tx_t3sbootstrap_domain_model_config.t3sbootstrapSysfileAilabel.item3">
+			<segment>
+				<source>AI involved</source>
+			</segment>
+		</unit>
+
+		<unit id="tx_t3sbootstrap_domain_model_config.t3sbootstrapSysfileAilabel.item4">
+			<segment>
+				<source>fully AI generated</source>
+			</segment>
+		</unit>
+
+		<unit id="tx_t3sbootstrap_domain_model_config.t3sbootstrapSysfileAilabel.item5">
+			<segment>
+				<source>partly AI modified</source>
+			</segment>
+		</unit>
+
 		<unit id="tx_t3sbootstrap_domain_model_config.t3sbootstrapSysfileCopyright">
 			<segment>
 				<source>Copyright note</source>

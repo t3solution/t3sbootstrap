@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace T3SBS\T3sbootstrap\Service;
 
 use T3SBS\T3sbootstrap\Parser\ParserInterface;
+use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Package\PackageManager;
 use TYPO3\CMS\Core\Resource\StorageRepository;
@@ -12,9 +13,18 @@ use Psr\Http\Message\ServerRequestInterface;
 
 class CompileService
 {
+    /**
+     * Resolved once per instance: the asset directory plus the directories named in
+     * the extension configuration.
+     *
+     * @var string[]|null
+     */
+    private ?array $compilableDirs = null;
+
     public function __construct(
         private readonly PackageManager $packageManager,
         private readonly AssetPathService $assetPathService,
+        private readonly ExtensionConfiguration $extensionConfiguration,
     ) {}
 
     /**
@@ -24,10 +34,11 @@ class CompileService
     {
         $absoluteFile = $this->resolveAbsolutePath($file);
 
-        // Other extensions bring their own scss along, and a compiler for it. Only files
-        // below our own asset directory are ours to touch - everything else is handed
-        // back untouched and reaches whoever put it there.
-        if ($absoluteFile === '' || !$this->isBelowAssetPath($absoluteFile)) {
+        // Other extensions bring their own scss along, and a compiler for it. Only our own
+        // asset directory is ours to touch, plus whatever the extension configuration names
+        // in "additionalScssDirs" - everything else is handed back untouched and reaches
+        // whoever put it there.
+        if ($absoluteFile === '' || !$this->mayCompile($absoluteFile)) {
             return null;
         }
 
@@ -76,7 +87,13 @@ class CompileService
         // another extension has loaded a scssphp it cannot drive. The TypoScript condition that
         // includes this file excludes bootstrap.min.css, so without a substitute the page would
         // come without any Bootstrap at all. Plain Bootstrap beats nothing.
-        if (strtolower((string)($settings['file']['info']['extension'] ?? '')) === 'scss') {
+        //
+        // Only for our own file: a scss from "additionalScssDirs" is someone else's, and
+        // handing back bootstrap.min.css for it would load Bootstrap twice and drop their
+        // styles. There is nothing to substitute, so it goes back unchanged.
+        if (strtolower((string)($settings['file']['info']['extension'] ?? '')) === 'scss'
+            && str_starts_with($absoluteFile, rtrim($this->assetPathService->getPath(), '/') . '/')
+        ) {
             $fallback = $this->assetPathService->getRelPath('T3SB-CSS') . 'bootstrap.min.css';
 
             if (is_file(Environment::getPublicPath() . '/' . $fallback)) {
@@ -89,11 +106,59 @@ class CompileService
 
 
     /**
-     * The asset directory is ours; a file outside it belongs to someone else.
+     * The asset directory is ours; a file outside it belongs to someone else - unless an
+     * administrator named its directory in the extension configuration.
      */
-    private function isBelowAssetPath(string $absoluteFile): bool
+    private function mayCompile(string $absoluteFile): bool
     {
-        return str_starts_with($absoluteFile, rtrim($this->assetPathService->getPath(), '/') . '/');
+        foreach ($this->getCompilableDirs() as $directory) {
+            if (str_starts_with($absoluteFile, $directory)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Absolute directories, each with a trailing slash. "additionalScssDirs" takes a comma
+     * separated list of EXT: paths or paths relative to the public directory; an entry that
+     * does not resolve to an existing directory is dropped rather than reported, so a typo
+     * cannot take the frontend down.
+     *
+     * @return string[]
+     */
+    private function getCompilableDirs(): array
+    {
+        if ($this->compilableDirs !== null) {
+            return $this->compilableDirs;
+        }
+
+        $dirs = [rtrim($this->assetPathService->getPath(), '/') . '/'];
+
+        try {
+            $configured = (string)($this->extensionConfiguration->get('t3sbootstrap')['additionalScssDirs'] ?? '');
+        } catch (\Throwable) {
+            $configured = '';
+        }
+
+        foreach (GeneralUtility::trimExplode(',', $configured, true) as $entry) {
+            $entry = str_replace('\\', '/', $entry);
+
+            if (str_contains($entry, '..')) {
+                continue;
+            }
+
+            $absolute = str_starts_with($entry, 'EXT:')
+                ? GeneralUtility::getFileAbsFileName($entry)
+                : Environment::getPublicPath() . '/' . ltrim($entry, '/');
+
+            if ($absolute !== '' && is_dir($absolute)) {
+                $dirs[] = rtrim($absolute, '/') . '/';
+            }
+        }
+
+        return $this->compilableDirs = array_values(array_unique($dirs));
     }
 
     /**

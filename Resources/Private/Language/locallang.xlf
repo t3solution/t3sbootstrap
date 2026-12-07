@@ -4,6 +4,78 @@
 	   srcLang="en">
 	<file id="t3sbootstrap">
 
+		<unit id="ailabel.basic">
+			<segment>
+				<source>AI involved</source>
+			</segment>
+		</unit>
+
+		<unit id="ailabel.generated">
+			<segment>
+				<source>AI generated</source>
+			</segment>
+		</unit>
+
+		<unit id="ailabel.modified">
+			<segment>
+				<source>Partly changed with AI</source>
+			</segment>
+		</unit>
+
+		<unit id="landmark.asideLeft">
+			<segment>
+				<source>Sidebar, left</source>
+			</segment>
+		</unit>
+
+		<unit id="landmark.asideRight">
+			<segment>
+				<source>Sidebar, right</source>
+			</segment>
+		</unit>
+
+		<unit id="landmark.contentTop">
+			<segment>
+				<source>Content above</source>
+			</segment>
+		</unit>
+
+		<unit id="landmark.contentBottom">
+			<segment>
+				<source>Content below</source>
+			</segment>
+		</unit>
+
+		<unit id="skiplink.navigation">
+			<segment>
+				<source>Skip to main navigation</source>
+			</segment>
+		</unit>
+
+		<unit id="skiplink.expandedTop">
+			<segment>
+				<source>Skip to content above</source>
+			</segment>
+		</unit>
+
+		<unit id="skiplink.content">
+			<segment>
+				<source>Skip to main content</source>
+			</segment>
+		</unit>
+
+		<unit id="skiplink.expandedBottom">
+			<segment>
+				<source>Skip to content below</source>
+			</segment>
+		</unit>
+
+		<unit id="skiplink.footer">
+			<segment>
+				<source>Skip to page footer</source>
+			</segment>
+		</unit>
+
 		<unit id="read-more">
 			<segment>
 				<source>Read more</source>

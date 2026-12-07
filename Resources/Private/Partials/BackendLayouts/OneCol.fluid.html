@@ -1,14 +1,14 @@
 <html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
-<f:variable name="globalPaddingTop">
-	{f:if(condition: settings.config.globalPaddingTop, then: ' {settings.config.globalPaddingTop}', else: '')}
-</f:variable>
-<f:variable name="mainExtraClass">
-	{f:if(condition: settings.config.mainExtraClass, then: ' {settings.config.mainExtraClass}', else: '')}
-</f:variable>
+<f:comment>
+	With a body f:variable keeps the line breaks and tabs around it, and both
+	values end up inside a class attribute.
+</f:comment>
+<f:variable name="globalPaddingTop" value="{f:if(condition: settings.config.globalPaddingTop, then: ' {settings.config.globalPaddingTop}', else: '')}" />
+<f:variable name="mainExtraClass" value="{f:if(condition: settings.config.mainExtraClass, then: ' {settings.config.mainExtraClass}', else: '')}" />
 <f:if condition="{config.expandedcontentTop.enable}">
 	<f:render partial="Page/ExpandedContent/Top" arguments="{_all}" />
 </f:if>
-<main class="main-content{globalPaddingTop}{mainExtraClass}">
+<main id="main-content" tabindex="-1" class="main-content{globalPaddingTop}{mainExtraClass}">
 	<f:if condition="{config.general.pageTitle} == 'content'">
 		<f:render partial="Page/Title" arguments="{_all}" />
 	</f:if>

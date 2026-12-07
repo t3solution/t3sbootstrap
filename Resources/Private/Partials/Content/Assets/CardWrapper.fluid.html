@@ -74,9 +74,7 @@ function insertAfter(referenceNode, newNode) {
 }
 
 	</f:asset.css>
-	<f:variable name="delay">
-		{f:if(condition: '{t3sbFlexform.delay} && {t3sbFlexform.autoplay}', then: '{t3sbFlexform.delay}', else: 99999999)}
-	</f:variable>
+	<f:variable name="delay" value="{f:if(condition: '{t3sbFlexform.delay} && {t3sbFlexform.autoplay}', then: '{t3sbFlexform.delay}', else: 99999999)}" />
 
 	<f:asset.script identifier="vanilla_swiperjs-{data.uid}">
 	// Card Slider (swiper) - Container/CardWrapper.html

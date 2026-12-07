@@ -1,8 +1,4 @@
 <html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
-<f:if condition="{config.general.pageTitle} == 'content'">
-	<f:render partial="Page/Title" arguments="{_all}" />
-</f:if>
-
 <f:if condition="{config.expandedcontentTop.enable}">
 	<f:render partial="Page/ExpandedContent/Top" arguments="{_all}" />
 </f:if>
@@ -54,49 +50,49 @@
 </f:section>
 
 <f:section name="Default">
-	<aside class="col-{gridBreakpoint}-{colAside}{f:if(condition: settings.config.globalPaddingTop, then: ' {settings.config.globalPaddingTop}')}{f:if(condition: settings.config.asideExtraClass, then: ' {settings.config.asideExtraClass}')}">
+	<aside aria-label="{f:translate(id: 'LLL:EXT:t3sbootstrap/Resources/Private/Language/locallang.xlf:landmark.asideLeft')}" class="col-{gridBreakpoint}-{colAside}{f:if(condition: settings.config.globalPaddingTop, then: ' {settings.config.globalPaddingTop}')}{f:if(condition: settings.config.asideExtraClass, then: ' {settings.config.asideExtraClass}')}">
 		<f:render section="LeftAside" arguments="{_all}" />
 	</aside>
-	<main class="col-{gridBreakpoint}-{colMain} main-content{f:if(condition: settings.config.globalPaddingTop, then: ' {settings.config.globalPaddingTop}')}{f:if(condition: settings.config.mainExtraClass, then: ' {settings.config.mainExtraClass}')}">
+	<main id="main-content" tabindex="-1" class="col-{gridBreakpoint}-{colMain} main-content{f:if(condition: settings.config.globalPaddingTop, then: ' {settings.config.globalPaddingTop}')}{f:if(condition: settings.config.mainExtraClass, then: ' {settings.config.mainExtraClass}')}">
 		<f:render section="MainContent" arguments="{_all}" />
 	</main>
-	<aside class="col-{gridBreakpoint}-{colAside}{f:if(condition: settings.config.globalPaddingTop, then: ' {settings.config.globalPaddingTop}')}{f:if(condition: settings.config.asideExtraClass, then: ' {settings.config.asideExtraClass}')}">
+	<aside aria-label="{f:translate(id: 'LLL:EXT:t3sbootstrap/Resources/Private/Language/locallang.xlf:landmark.asideRight')}" class="col-{gridBreakpoint}-{colAside}{f:if(condition: settings.config.globalPaddingTop, then: ' {settings.config.globalPaddingTop}')}{f:if(condition: settings.config.asideExtraClass, then: ' {settings.config.asideExtraClass}')}">
 		<f:render section="RightAside" arguments="{_all}" />
 	</aside>
 </f:section>
 
 <f:section name="Top">
-	<aside class="col-{gridBreakpoint}-{colAside} order-{gridBreakpoint}-1{f:if(condition: settings.config.globalPaddingTop, then: ' {settings.config.globalPaddingTop}')}{f:if(condition: settings.config.asideExtraClass, then: ' {settings.config.asideExtraClass}')}">
+	<aside aria-label="{f:translate(id: 'LLL:EXT:t3sbootstrap/Resources/Private/Language/locallang.xlf:landmark.asideLeft')}" class="col-{gridBreakpoint}-{colAside} order-{gridBreakpoint}-1{f:if(condition: settings.config.globalPaddingTop, then: ' {settings.config.globalPaddingTop}')}{f:if(condition: settings.config.asideExtraClass, then: ' {settings.config.asideExtraClass}')}">
 		<f:render section="LeftAside" arguments="{_all}" />
 	</aside>
-	<aside class="col-{gridBreakpoint}-{colAside} order-{gridBreakpoint}-3{f:if(condition: settings.config.globalPaddingTop, then: ' {settings.config.globalPaddingTop}')}{f:if(condition: settings.config.asideExtraClass, then: ' {settings.config.asideExtraClass}')}">
+	<aside aria-label="{f:translate(id: 'LLL:EXT:t3sbootstrap/Resources/Private/Language/locallang.xlf:landmark.asideRight')}" class="col-{gridBreakpoint}-{colAside} order-{gridBreakpoint}-3{f:if(condition: settings.config.globalPaddingTop, then: ' {settings.config.globalPaddingTop}')}{f:if(condition: settings.config.asideExtraClass, then: ' {settings.config.asideExtraClass}')}">
 		<f:render section="RightAside" arguments="{_all}" />
 	</aside>
-	<main class="col-{gridBreakpoint}-{colMain} main-content order-{gridBreakpoint}-2{f:if(condition: settings.config.globalPaddingTop, then: ' {settings.config.globalPaddingTop}')}{f:if(condition: settings.config.mainExtraClass, then: ' {settings.config.mainExtraClass}')}">
+	<main id="main-content" tabindex="-1" class="col-{gridBreakpoint}-{colMain} main-content order-{gridBreakpoint}-2{f:if(condition: settings.config.globalPaddingTop, then: ' {settings.config.globalPaddingTop}')}{f:if(condition: settings.config.mainExtraClass, then: ' {settings.config.mainExtraClass}')}">
 		<f:render section="MainContent" arguments="{_all}" />
 	</main>
 </f:section>
 
 <f:section name="Bottom">
-	<main class="col-{gridBreakpoint}-{colMain} main-content order-{gridBreakpoint}-2{f:if(condition: settings.config.globalPaddingTop, then: ' {settings.config.globalPaddingTop}')}{f:if(condition: settings.config.mainExtraClass, then: ' {settings.config.mainExtraClass}')}">
+	<main id="main-content" tabindex="-1" class="col-{gridBreakpoint}-{colMain} main-content order-{gridBreakpoint}-2{f:if(condition: settings.config.globalPaddingTop, then: ' {settings.config.globalPaddingTop}')}{f:if(condition: settings.config.mainExtraClass, then: ' {settings.config.mainExtraClass}')}">
 		<f:render section="MainContent" arguments="{_all}" />
 	</main>
-	<aside class="col-{gridBreakpoint}-{colAside} order-{gridBreakpoint}-1{f:if(condition: settings.config.globalPaddingTop, then: ' {settings.config.globalPaddingTop}')}{f:if(condition: settings.config.asideExtraClass, then: ' {settings.config.asideExtraClass}')}">
+	<aside aria-label="{f:translate(id: 'LLL:EXT:t3sbootstrap/Resources/Private/Language/locallang.xlf:landmark.asideLeft')}" class="col-{gridBreakpoint}-{colAside} order-{gridBreakpoint}-1{f:if(condition: settings.config.globalPaddingTop, then: ' {settings.config.globalPaddingTop}')}{f:if(condition: settings.config.asideExtraClass, then: ' {settings.config.asideExtraClass}')}">
 		<f:render section="LeftAside" arguments="{_all}" />
 	</aside>
-	<aside class="col-{gridBreakpoint}-{colAside} order-{gridBreakpoint}-3{f:if(condition: settings.config.globalPaddingTop, then: ' {settings.config.globalPaddingTop}')}{f:if(condition: settings.config.asideExtraClass, then: ' {settings.config.asideExtraClass}')}">
+	<aside aria-label="{f:translate(id: 'LLL:EXT:t3sbootstrap/Resources/Private/Language/locallang.xlf:landmark.asideRight')}" class="col-{gridBreakpoint}-{colAside} order-{gridBreakpoint}-3{f:if(condition: settings.config.globalPaddingTop, then: ' {settings.config.globalPaddingTop}')}{f:if(condition: settings.config.asideExtraClass, then: ' {settings.config.asideExtraClass}')}">
 		<f:render section="RightAside" arguments="{_all}" />
 	</aside>
 </f:section>
 
 <f:section name="LeftBottom">
-	<aside class="col-{gridBreakpoint}-{colAside} order-{gridBreakpoint}-3{f:if(condition: settings.config.globalPaddingTop, then: ' {settings.config.globalPaddingTop}')}{f:if(condition: settings.config.asideExtraClass, then: ' {settings.config.asideExtraClass}')}">
+	<aside aria-label="{f:translate(id: 'LLL:EXT:t3sbootstrap/Resources/Private/Language/locallang.xlf:landmark.asideRight')}" class="col-{gridBreakpoint}-{colAside} order-{gridBreakpoint}-3{f:if(condition: settings.config.globalPaddingTop, then: ' {settings.config.globalPaddingTop}')}{f:if(condition: settings.config.asideExtraClass, then: ' {settings.config.asideExtraClass}')}">
 		<f:render section="RightAside" arguments="{_all}" />
 	</aside>
-	<main class="col-{gridBreakpoint}-{colMain} main-content order-{gridBreakpoint}-2{f:if(condition: settings.config.globalPaddingTop, then: ' {settings.config.globalPaddingTop}')}{f:if(condition: settings.config.mainExtraClass, then: ' {settings.config.mainExtraClass}')}">
+	<main id="main-content" tabindex="-1" class="col-{gridBreakpoint}-{colMain} main-content order-{gridBreakpoint}-2{f:if(condition: settings.config.globalPaddingTop, then: ' {settings.config.globalPaddingTop}')}{f:if(condition: settings.config.mainExtraClass, then: ' {settings.config.mainExtraClass}')}">
 		<f:render section="MainContent" arguments="{_all}" />
 	</main>
-	<aside class="col-{gridBreakpoint}-{colAside} order-{gridBreakpoint}-1{f:if(condition: settings.config.globalPaddingTop, then: ' {settings.config.globalPaddingTop}')}{f:if(condition: settings.config.asideExtraClass, then: ' {settings.config.asideExtraClass}')}">
+	<aside aria-label="{f:translate(id: 'LLL:EXT:t3sbootstrap/Resources/Private/Language/locallang.xlf:landmark.asideLeft')}" class="col-{gridBreakpoint}-{colAside} order-{gridBreakpoint}-1{f:if(condition: settings.config.globalPaddingTop, then: ' {settings.config.globalPaddingTop}')}{f:if(condition: settings.config.asideExtraClass, then: ' {settings.config.asideExtraClass}')}">
 		<f:render section="LeftAside" arguments="{_all}" />
 	</aside>
 </f:section>
@@ -104,6 +100,15 @@
 
 
 <f:section name="MainContent">
+	<f:comment>
+		"In the main content" means inside main, beside the content it titles - not
+		above the grid, where it spanned the aside as well. The title's own container
+		is skipped unless the row has none: the column already sits in one.
+	</f:comment>
+	<f:if condition="{config.general.pageTitle} == 'content'">
+		<f:variable name="pageTitleSkipContainer" value="{f:if(condition: '{noContainer}', then: '', else: '1')}" />
+		<f:render partial="Page/Title" arguments="{_all}" />
+	</f:if>
 	<f:if condition="{data.content_from_pid}">
 		<f:then>
 			<f:cObject typoscriptObjectPath="lib.dynamicContent" data="{pageUid: '{data.content_from_pid}', colPos: 0}"/>

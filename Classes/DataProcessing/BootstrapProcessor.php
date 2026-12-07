@@ -311,7 +311,7 @@ class BootstrapProcessor implements DataProcessorInterface
         if (str_contains(self::TX_CONTAINER_GRID, $cType)) {
             if ($cType === 'two_columns') {
                 $processedData = $this->twoColumns
-                ->getProcessedData($processedData, $flexconf, $contentObjectConfiguration['settings.']['bgMediaQueries']);
+                ->getProcessedData($processedData, $flexconf, $contentObjectConfiguration['settings.']['bgMediaQueries'] ?? '2560,1920,1200,992,768,576');
             }
             if ($cType === 'three_columns') {
                 $processedData = $this->threeColumns
@@ -343,7 +343,7 @@ class BootstrapProcessor implements DataProcessorInterface
             }
             if ($cType === 'background_wrapper') {
                 $processedData = $this->backgroundWrapper
-                ->getProcessedData($processedData, $flexconf, $contentObjectConfiguration['settings.']);
+                ->getProcessedData($processedData, $flexconf, $contentObjectConfiguration['settings.'] ?? []);
             }
             if ($cType === 'parallax_wrapper') {
                 $processedData = $this->parallaxWrapper
@@ -381,7 +381,7 @@ class BootstrapProcessor implements DataProcessorInterface
             }
             if ($cType === 'toast_container') {
                 $processedData = $this->toastContainer
-                ->getProcessedData($processedData, $flexconf, $contentObjectConfiguration['settings.']['navbarEnable']);
+                ->getProcessedData($processedData, $flexconf, (string)($contentObjectConfiguration['settings.']['navbarEnable'] ?? ''));
             }
             //if ( $cType == 'autoLayout_row' ) {}
             //if ( $cType == 'container' ) {}
@@ -406,7 +406,9 @@ class BootstrapProcessor implements DataProcessorInterface
         }
 
         if ($processedData['data']['assets'] || $processedData['data']['image'] || $processedData['data']['media'] || $cType === 't3sbs_gallery') {
-            $processedData = $this->mediaElementHelper->getProcessedData($processedData, $extConf, $contentObjectConfiguration['settings.']['breakpoint'], $parentflexconf);
+            // the processor also runs under lib.contentBlock, which brings no settings
+            // of its own - a missing key must not take the element down
+            $processedData = $this->mediaElementHelper->getProcessedData($processedData, $extConf, (string)($contentObjectConfiguration['settings.']['breakpoint'] ?? ''), $parentflexconf);
             $fileParts = [];
             $processedData['addmedia']['ratioClass'] = 'ratio-16x9';
             $processedData['addmedia']['origImageZoom'] = $processedData['data']['tx_t3sbootstrap_zoom_orig'];

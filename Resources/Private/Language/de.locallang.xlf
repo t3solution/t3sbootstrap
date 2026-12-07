@@ -4,6 +4,90 @@
 	   srcLang="en" trgLang="de">
 	<file id="t3sbootstrap">
 	
+		<unit id="ailabel.basic">
+			<segment>
+				<source>AI involved</source>
+				<target>KI beteiligt</target>
+			</segment>
+		</unit>
+
+		<unit id="ailabel.generated">
+			<segment>
+				<source>AI generated</source>
+				<target>Mit KI erstellt</target>
+			</segment>
+		</unit>
+
+		<unit id="ailabel.modified">
+			<segment>
+				<source>Partly changed with AI</source>
+				<target>Teilweise mit KI verändert</target>
+			</segment>
+		</unit>
+
+		<unit id="landmark.asideLeft">
+			<segment>
+				<source>Sidebar, left</source>
+				<target>Seitenleiste links</target>
+			</segment>
+		</unit>
+
+		<unit id="landmark.asideRight">
+			<segment>
+				<source>Sidebar, right</source>
+				<target>Seitenleiste rechts</target>
+			</segment>
+		</unit>
+
+		<unit id="landmark.contentTop">
+			<segment>
+				<source>Content above</source>
+				<target>Inhalt oberhalb</target>
+			</segment>
+		</unit>
+
+		<unit id="landmark.contentBottom">
+			<segment>
+				<source>Content below</source>
+				<target>Inhalt unterhalb</target>
+			</segment>
+		</unit>
+
+		<unit id="skiplink.navigation">
+			<segment>
+				<source>Skip to main navigation</source>
+				<target>Zur Hauptnavigation springen</target>
+			</segment>
+		</unit>
+
+		<unit id="skiplink.expandedTop">
+			<segment>
+				<source>Skip to content above</source>
+				<target>Zum Inhalt oberhalb springen</target>
+			</segment>
+		</unit>
+
+		<unit id="skiplink.content">
+			<segment>
+				<source>Skip to main content</source>
+				<target>Zum Hauptinhalt springen</target>
+			</segment>
+		</unit>
+
+		<unit id="skiplink.expandedBottom">
+			<segment>
+				<source>Skip to content below</source>
+				<target>Zum Inhalt unterhalb springen</target>
+			</segment>
+		</unit>
+
+		<unit id="skiplink.footer">
+			<segment>
+				<source>Skip to page footer</source>
+				<target>Zur Fußzeile springen</target>
+			</segment>
+		</unit>
+
 		<unit id="read-more">
 			<segment>
 				<source>Read more</source>

@@ -231,7 +231,10 @@ class ConfigProcessor implements DataProcessorInterface
 				$item['title']     = '';
 			}
 
-			$item['target']           = $navbarMenu['data']['target'] ?: '_self';
+			// the menu item carries the target typolink resolved - a page of type link
+			// keeps its target there, the column pages.target stays empty
+			$item['target']           = ($navbarMenu['target'] ?? '')
+				?: (($navbarMenu['data']['target'] ?? '') ?: '_self');
 			$item['dropdownRightClass'] = !empty($navbarMenu['data']['tx_t3sbootstrap_dropdownRight'])
 				? ' dropdown-menu-end' : '';
 
@@ -926,7 +929,7 @@ class ConfigProcessor implements DataProcessorInterface
 		foreach ($children as $cKey => $child) {
 			$children[$cKey]['iconPack']   = $child['data']['page_icon'] ?? '';
 			$children[$cKey]['title']      = !empty($child['data']['tx_t3sbootstrap_icon_only']) ? '' : $child['title'];
-			$children[$cKey]['target']     = $child['target'] ?: '_self';
+			$children[$cKey]['target']     = ($child['target'] ?? '') ?: '_self';
 
 			if (!empty($child['current'])) {
 				$children[$cKey]['active'] = 0;

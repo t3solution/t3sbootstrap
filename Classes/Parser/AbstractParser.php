@@ -81,11 +81,11 @@ abstract class AbstractParser implements ParserInterface
             }
         }
 
-        if (!$needCompilation && $settings['variables'] !== $metadata['variables']) {
+        if (!$needCompilation && $settings['variables'] !== ($metadata['variables'] ?? null)) {
             $needCompilation = true;
         }
 
-        if (!$needCompilation && $settings['options']['sourceMap'] !== $metadata['sourceMap']) {
+        if (!$needCompilation && $settings['options']['sourceMap'] !== ($metadata['sourceMap'] ?? null)) {
             $needCompilation = true;
         }
 

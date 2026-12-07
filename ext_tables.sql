@@ -233,7 +233,8 @@ CREATE TABLE sys_file_reference (
 	tx_t3sbootstrap_imgtag tinyint(1) unsigned DEFAULT '0' NOT NULL,
 	tx_t3sbootstrap_shift_vertical int(2) DEFAULT '0' NOT NULL,
 	tx_t3sbootstrap_shift_horizontal int(2) DEFAULT '0' NOT NULL,
-	tx_t3sbootstrap_video_ratio varchar(40) DEFAULT '' NOT NULL
+	tx_t3sbootstrap_video_ratio varchar(40) DEFAULT '' NOT NULL,
+	tx_t3sbootstrap_ai_label varchar(10) DEFAULT '' NOT NULL
 );
 
 #
@@ -266,3 +267,11 @@ CREATE TABLE pages (
 	tx_t3sbootstrap_fontawesome_icon varchar(100) DEFAULT '' NOT NULL
 );
 
+
+
+#
+# Table structure for table 'sys_file_metadata'
+#
+CREATE TABLE sys_file_metadata (
+	tx_t3sbootstrap_ai_label varchar(10) DEFAULT '' NOT NULL
+);

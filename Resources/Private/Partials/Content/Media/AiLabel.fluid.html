@@ -1,0 +1,65 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+	  xmlns:t3sb="http://typo3.org/ns/T3SBS/T3sbootstrap/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>
+	The EU symbol for ai generated or ai modified pictures.
+
+	Place it inside the figure, next to the copyright notice. The symbol sits in a
+	corner of the picture - top start by default, so it does not meet the copyright
+	in the lower right.
+
+	The label of the file reference wins over the one of the file; the view helper
+	resolves that, see AiLabelViewHelper for why Fluid cannot.
+
+	The symbols are the ones the European Commission publishes. They are free to
+	use, and using them is not in itself a proof of compliance - what has to be
+	labelled, and how, is decided by the operator.
+
+	Expects {file} - a file reference or a file object.
+</f:comment>
+<f:variable name="aiLabel" value="{t3sb:aiLabel(file: file)}" />
+<f:if condition="{settings.aiLabel} && {aiLabel} && {aiLabel} != 'none'">
+	<f:variable name="aiLabelText" value="{f:translate(id: 'LLL:EXT:t3sbootstrap/Resources/Private/Language/locallang.xlf:ailabel.{aiLabel}')}" />
+	<span class="ai-label ai-label-{settings.aiLabelPosition}" role="img" aria-label="{aiLabelText}">
+		<img src="{f:uri.resource(path: 'EXT:t3sbootstrap/Resources/Public/Icons/AiLabel/{aiLabel}-{settings.aiLabelColor}.svg')}"
+			 alt="" loading="lazy" />
+		<f:if condition="{settings.aiLabel} == 2">
+			<span class="ai-label-text">{aiLabelText}</span>
+		</f:if>
+	</span>
+	<f:asset.css identifier="t3sbs_ailabel">
+	figure.image:has(> .ai-label),
+	figure:has(> .ai-label) {
+		position: relative;
+	}
+	.ai-label {
+		position: absolute;
+		z-index: 2;
+		display: inline-flex;
+		align-items: center;
+		gap: .35rem;
+		margin: .5rem;
+		pointer-events: none;
+	}
+	/* the three symbols have different widths - the round AI badge is square, the
+	   two labels are pills with their text in them - so the height is what lines
+	   them up */
+	.ai-label img {
+		display: block;
+		height: 1.75rem;
+		width: auto;
+	}
+	.ai-label-text {
+		font-size: .75rem;
+		line-height: 1.2;
+		padding: .15rem .35rem;
+		border-radius: .2rem;
+		background-color: rgba(255, 255, 255, .75);
+		color: #000;
+	}
+	.ai-label-top-start    { top: 0; left: 0; }
+	.ai-label-top-end      { top: 0; right: 0; flex-direction: row-reverse; }
+	.ai-label-bottom-start { bottom: 0; left: 0; }
+	.ai-label-bottom-end   { bottom: 0; right: 0; flex-direction: row-reverse; }
+	</f:asset.css>
+</f:if>
+</html>

@@ -16,6 +16,10 @@ use TYPO3\CMS\Core\Attribute\AsEventListener;
 	identifier: 't3sbootstrap/TcaPageOptOutTab',
 	method: 'addPageOptOutTab',
 )]
+#[AsEventListener(
+	identifier: 't3sbootstrap/TcaAiLabelFileMetadata',
+	method: 'addAiLabelToFileMetadata',
+)]
 final readonly class TcaCompilation
 {
 	/**
@@ -87,6 +91,49 @@ final readonly class TcaCompilation
 
 			$tca['pages']['types'][$doktype]['showitem'] =
 				$showitem . ',--div--;T3SB,--palette--;;t3sbPage';
+		}
+
+		$event->setTca($tca);
+	}
+
+
+	/**
+	 * Puts the ai label into the file metadata form, after the compilation.
+	 *
+	 * addToAllTCAtypes() in Configuration/TCA/Overrides/sys_file_metadata.php does
+	 * not survive: EXT:filemetadata ends its own override with
+	 * array_replace_recursive() and writes a complete 'showitem' per type. Whoever
+	 * of the two runs last wins, and the order is not ours to choose. The column
+	 * itself survives either way, only its position does not.
+	 */
+	public function addAiLabelToFileMetadata(AfterTcaCompilationEvent $event): void
+	{
+		$tca = $event->getTca();
+
+		// no column, no field: Configuration/TCA/Overrides/sys_file_metadata.php adds it
+		// only when the ai label is switched on
+		if (empty($tca['sys_file_metadata']['columns']['tx_t3sbootstrap_ai_label'])) {
+			return;
+		}
+
+		foreach ($tca['sys_file_metadata']['types'] ?? [] as $type => $typeConfig) {
+			$showitem = (string)($typeConfig['showitem'] ?? '');
+
+			if ($showitem === '' || str_contains($showitem, 'tx_t3sbootstrap_ai_label')) {
+				continue;
+			}
+
+			// beside the description, in the general tab - where an editor looks for it
+			$new = preg_replace(
+				'/\\bdescription\\s*,/',
+				'description, tx_t3sbootstrap_ai_label,',
+				$showitem,
+				1,
+				$count
+			);
+
+			$tca['sys_file_metadata']['types'][$type]['showitem'] =
+				$count ? $new : $showitem . ',tx_t3sbootstrap_ai_label';
 		}
 
 		$event->setTca($tca);

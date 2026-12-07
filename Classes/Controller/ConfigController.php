@@ -55,8 +55,6 @@ final class ConfigController extends AbstractController
     private array $editableColumns = [];
 
     public const T3SBCONSTANTSPATH = 'TypoScript/t3sbconstants.typoscript';
-    public const RASTERPATH = 'fileadmin/T3SB/Resources/Public/Images/raster.png';
-    public const RASTERSOURCE = 'EXT:t3sbootstrap/Resources/Public/Images/raster.png';
 
 
     public function initializeAction(): void
@@ -186,18 +184,6 @@ final class ConfigController extends AbstractController
             }
         }
 
-        $rasterPath = !empty($this->settings['rasterPath']) ? $this->settings['rasterPath'] : self::RASTERPATH;
-
-        $new_raster = GeneralUtility::getFileAbsFileName($rasterPath);
-        if ( !file_exists($new_raster) ) {
-            $folder = dirname($new_raster);
-            if (!is_dir($folder)) {
-                mkdir($folder, 0755, true);
-            }
-            $orig_raster = GeneralUtility::getFileAbsFileName(self::RASTERSOURCE);
-            copy($orig_raster, $new_raster);
-        }
-        
         $moduleTemplate->assignMultiple($assignedOptions);
         return $moduleTemplate->renderResponse('Config/List');
     }

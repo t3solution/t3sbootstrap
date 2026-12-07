@@ -99,6 +99,30 @@ settings:
     type: string
     default: ''
   
+  bootstrap.image.aiLabelColor:
+    label: 'AI label: colour'
+    category: Bootstrap.config.image
+    description: 'Which of the four variants of the EU symbol is used. Only has an effect when the AI label is switched on in the extension configuration.'
+    type: string
+    enum:
+      black: 'black'
+      white: 'white'
+      black50: 'black, 50% transparent'
+      white50: 'white, 50% transparent'
+    default: 'black'
+  
+  bootstrap.image.aiLabelPosition:
+    label: 'AI label: position'
+    category: Bootstrap.config.image
+    description: 'The corner of the picture the symbol sits in. The copyright notice sits in the lower right.'
+    type: string
+    enum:
+      top-start: 'top left'
+      top-end: 'top right'
+      bottom-start: 'bottom left'
+      bottom-end: 'bottom right'
+    default: 'top-start'
+  
   bootstrap.image.lazyLoadThreshold:
     label: 'Threshold for Lazy load'
     category: Bootstrap.config.image.lazyload

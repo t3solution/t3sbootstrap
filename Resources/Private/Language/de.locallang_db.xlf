@@ -2417,6 +2417,62 @@
 			</segment>
 		</unit>
 		
+		<unit id="tx_t3sbootstrap_domain_model_config.t3sbootstrapSysfileAilabel">
+			<segment>
+				<source>AI label</source>
+				<target>KI-Kennzeichnung</target>
+			</segment>
+		</unit>
+
+		<unit id="tx_t3sbootstrap_domain_model_config.t3sbootstrapSysfileAilabel.description">
+			<segment>
+				<source>How the picture came about. Set it on the file in the file list - it is then used everywhere the picture appears. Here you can override it for this one place.</source>
+				<target>Wie das Bild entstanden ist. In der Dateiliste an der Datei setzen – der Wert gilt dann überall, wo das Bild vorkommt. Hier lässt er sich für diese eine Stelle übersteuern.</target>
+			</segment>
+		</unit>
+
+		<unit id="tx_t3sbootstrap_domain_model_config.t3sbootstrapSysfileAilabel.file.description">
+			<segment>
+				<source>How the picture came about. Used everywhere the picture appears, unless a single use overrides it.</source>
+				<target>Wie das Bild entstanden ist. Gilt überall, wo das Bild vorkommt, sofern eine einzelne Verwendung nicht abweicht.</target>
+			</segment>
+		</unit>
+
+		<unit id="tx_t3sbootstrap_domain_model_config.t3sbootstrapSysfileAilabel.item1">
+			<segment>
+				<source>like the file</source>
+				<target>wie Datei</target>
+			</segment>
+		</unit>
+
+		<unit id="tx_t3sbootstrap_domain_model_config.t3sbootstrapSysfileAilabel.item2">
+			<segment>
+				<source>no label</source>
+				<target>keine Kennzeichnung</target>
+			</segment>
+		</unit>
+
+		<unit id="tx_t3sbootstrap_domain_model_config.t3sbootstrapSysfileAilabel.item3">
+			<segment>
+				<source>AI involved</source>
+				<target>KI beteiligt</target>
+			</segment>
+		</unit>
+
+		<unit id="tx_t3sbootstrap_domain_model_config.t3sbootstrapSysfileAilabel.item4">
+			<segment>
+				<source>fully AI generated</source>
+				<target>vollständig KI-generiert</target>
+			</segment>
+		</unit>
+
+		<unit id="tx_t3sbootstrap_domain_model_config.t3sbootstrapSysfileAilabel.item5">
+			<segment>
+				<source>partly AI modified</source>
+				<target>teilweise KI-modifiziert</target>
+			</segment>
+		</unit>
+
 		<unit id="tx_t3sbootstrap_domain_model_config.t3sbootstrapSysfileCopyright">
 			<segment>
 				<source>Copyright note</source>

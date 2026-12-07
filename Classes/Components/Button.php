@@ -59,7 +59,6 @@ class Button implements SingletonInterface
                     $btnDropdownItem[$key]['emailAddress'] = $emailAddress;
                     $btnDropdownItem[$key]['title'] = !empty($dropdownItem['list']['title']) ? $dropdownItem['list']['title'] : '* no title assigned *';
                 }
-                $btnDropdownItem[$key]['target'] = '_self';
             }
         }
 
