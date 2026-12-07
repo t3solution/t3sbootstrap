@@ -11,8 +11,6 @@ module.tx_t3sbootstrap {
 		bootswatch = {$bootstrap.cdn.bootswatch}
 		indexedsearch = {$bootstrap.ext.indexedsearch}
 		customScss = {$bootstrap.cdn.customScss}
-		t3sbconcatenate = {$bootstrap.extconf.t3sbconcatenate}
-		t3sbminify = {$bootstrap.extconf.t3sbminify}
 		lazyLoad = {$bootstrap.extconf.lazyLoad}
 		navbarBreakpoint = {$bootstrap.config.navbarBreakpoint}
 		breakpoint.sm = {$bootstrap.navbar.breakpoint.sm}
@@ -22,7 +20,6 @@ module.tx_t3sbootstrap {
 		breakpoint.xxl = {$bootstrap.navbar.breakpoint.xxl}
 		disableJquery = {$bootstrap.disable.jquery}
 		gooleFontsWeights = {$bootstrap.gooleFontsWeights}
-		rasterPath = fileadmin/T3SB/Resources/Public/Images/raster.png
 		assetPath = {$bootstrap.assetPath}
 
 		cdn {
@@ -90,7 +87,6 @@ plugin.tx_t3sbootstrap {
 	settings {
 		assetPath = {$bootstrap.assetPath}
 		lazyLoad = {$bootstrap.extconf.lazyLoad}
-		t3sbminify = {$bootstrap.extconf.t3sbminify}
 		cdn = {$bootstrap.cdn.enable}
 		pageTitle.separator = |
 	}

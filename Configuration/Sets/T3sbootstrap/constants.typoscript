@@ -84,6 +84,8 @@ bootstrap.image.srcsetDesktop = 576, 768, 992, 1200, 1440, 1920, 2650
 bootstrap.image.srcsetTablet = 125, 255, 385, 576, 768, 992, 1200
 bootstrap.image.srcsetMobile = 60, 100, 200, 385, 575
 bootstrap.image.bgMediaQueries = 2560, 1920, 1200, 992, 768, 576
+bootstrap.image.aiLabelColor = black
+bootstrap.image.aiLabelPosition = top-start
 # Page types whose "Media" field is skipped for the jumbotron background "on this
 # and all child pages (slide)". Meant for page types whose media is a teaser image
 # and not a background. Comma list, empty = none.

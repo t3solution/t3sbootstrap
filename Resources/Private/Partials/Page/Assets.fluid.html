@@ -140,13 +140,9 @@ function t3sbFadeInEffect(fadeTarget) {
 </f:if>
 
 <f:if condition="{scrollspy}">
-	<f:variable name="navbarBreakpointWidth">
-		{f:if(condition: navbarBreakpointWidth, then: '{navbarBreakpointWidth}', else: 'null')}
-	</f:variable>
+	<f:variable name="navbarBreakpointWidth" value="{f:if(condition: navbarBreakpointWidth, then: '{navbarBreakpointWidth}', else: 'null')}" />
 
-	<f:variable name="sidebarSecMobile">
-		{f:if(condition: settings.config.sidebarSectionMobile, then: '{settings.config.sidebarSectionMobile}', else: 'false')}
-	</f:variable>
+	<f:variable name="sidebarSecMobile" value="{f:if(condition: settings.config.sidebarSectionMobile, then: '{settings.config.sidebarSectionMobile}', else: 'false')}" />
 
 
 	<f:comment>Page/Section.fluid.html, Page/MenuSection.fluid.html</f:comment>

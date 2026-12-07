@@ -24,15 +24,22 @@
 							<f:if condition="{zoom}">
 								<f:then>
 									<ce:link.clickEnlarge image="{swiperSlides.{card.uid}.0}" configuration="{settings.media.popup}">
+										<f:comment>
+											noLink: the section links the figure itself, and a second a inside the
+											lightbox link is invalid html - the inner one would follow its target
+											instead of opening the lightbox.
+										</f:comment>
 										<f:render section="Image"
-										arguments="{ratio: '{ratio}', file: '{swiperSlides.{card.uid}.0}', width: '{width}', swiper: 'true', origImage: '{origImage}'}" />
+										arguments="{ratio: '{ratio}', file: '{swiperSlides.{card.uid}.0}', width: '{width}', swiper: 'true', origImage: '{origImage}', noLink: 'true'}" />
 									</ce:link.clickEnlarge>
 								</f:then>
-								<f:else>								
-									<f:link.typolink parameter="{swiperSlides.{card.uid}.0.properties.link}" class="card-imglink">
-										<f:render section="Image"
-										arguments="{ratio: '{ratio}', file: '{swiperSlides.{card.uid}.0}', width: '{width}', swiper: 'true', origImage: '{origImage}'}" />
-									</f:link.typolink>
+								<f:else>
+									<f:comment>
+										No link around it: the section sets the same link on the figure, and two
+										nested a elements are invalid html.
+									</f:comment>
+									<f:render section="Image"
+									arguments="{ratio: '{ratio}', file: '{swiperSlides.{card.uid}.0}', width: '{width}', swiper: 'true', origImage: '{origImage}'}" />
 								</f:else>
 							</f:if>
 						</f:if>
@@ -60,11 +67,32 @@
 
 <f:section name="Image">
 <f:variable name="imgClass" value="{f:if(condition: file.properties.tx_t3sbootstrap_extra_imgclass, then: ' {file.properties.tx_t3sbootstrap_extra_imgclass}')}" />
-<f:link.typolink parameter="{file.properties.link}" class="ce-link">
+<f:if condition="{noLink}">
+	<f:then>
+		<f:render section="ImageFigure" arguments="{_all}" />
+	</f:then>
+	<f:else>
+		<f:link.typolink parameter="{file.properties.link}" class="ce-link">
+			<f:render section="ImageFigure" arguments="{_all}" />
+		</f:link.typolink>
+	</f:else>
+</f:if>
+</f:section>
+
+<f:section name="ImageFigure">
 <figure class="image{f:if(condition: file.properties.tx_t3sbootstrap_extra_class, then: ' {file.properties.tx_t3sbootstrap_extra_class}')}">
 <f:if condition="{origImage}">
 	<f:then>
-		<f:image class="img-fluid d-block{imgClass}" src="fileadmin/{file.identifier}" width="{width}" height="auto" />
+		<f:comment>
+			The original file, not the reference: no crop, and no hard-wired fileadmin
+			path - the identifier is storage relative and starts with a slash, so the
+			old src produced a double one, and only storage 1 was ever reachable.
+		</f:comment>
+		<f:variable name="origFile" value="{file}" />
+		<f:if condition="{file.originalFile}">
+			<f:variable name="origFile" value="{file.originalFile}" />
+		</f:if>
+		<f:image class="img-fluid d-block{imgClass}" image="{origFile}" width="{width}" height="auto" />
 	</f:then>
 	<f:else>
 		<t3sb:media
@@ -86,9 +114,9 @@
 	</f:else>
 </f:if>
 <f:comment> Copyright notice </f:comment>
+<f:render partial="Media/AiLabel" arguments="{file: file}" />
 <f:render partial="Media/CopyrightNote" arguments="{file: file}" />
 </figure>
-</f:link.typolink>
 </f:section>
 
 
@@ -171,7 +199,7 @@
 		spb = {spaceBetween},
 		spg = {slidesPerGroup},
 		del = {delay},
-		b10 = {breakpoints10}
+		b10 = {breakpoints10},
 		b576 = {breakpoints576},
 		b768 = {breakpoints768},
 		b992 = {breakpoints992},
@@ -185,13 +213,15 @@
 		spaceBetween: spb,
 		slidesPerGroup: spg,
 		loop: lop,
-		disableOnInteraction: false,
 		pagination: {
 			el: ".swiper-pagination",
 			clickable: true,
 		},
 		autoplay: {
-			delay: del, 
+			delay: del,
+			// swiper reads this inside autoplay only - at the top level it was ignored,
+			// and before swiper 12 the autoplay stopped on the first interaction
+			disableOnInteraction: false,
 		},
 		navigation: {
 			nextEl: '.next-'+suid,

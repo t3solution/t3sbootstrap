@@ -59,7 +59,6 @@ class MediaViewHelper extends AbstractTagBasedViewHelper
 		$this->registerArgument('columns', 'int', 'Columns for Image Gallery', false, 0);
 		$this->registerArgument('placeholderSize', 'int', 'Size of the placeholder image for lazyloading (0 = disabled)', false, 0);
 		$this->registerArgument('placeholderInline', 'bool', 'Embed placeholder image for lazyloading inline as data uri', false, false);
-		$this->registerArgument('additionalAttributes', 'array', 'additional Attributes', false, false);
 		$this->registerArgument(
 			'ignoreFileExtensions',
 			'mixed',

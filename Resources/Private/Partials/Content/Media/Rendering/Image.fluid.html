@@ -8,7 +8,16 @@
 
 	<f:if condition="{addmedia.origImg}">
 		<f:then>
-			<f:image class="img-fluid{extraImgClass}" alt="{altText}" src="fileadmin/{file.identifier}" />
+			<f:comment>
+				The original file, not the reference: no crop, and no hard-wired fileadmin
+				path - the identifier is storage relative and starts with a slash, so the
+				old src produced a double one, and only storage 1 was ever reachable.
+			</f:comment>
+			<f:variable name="origFile" value="{file}" />
+			<f:if condition="{file.originalFile}">
+				<f:variable name="origFile" value="{file.originalFile}" />
+			</f:if>
+			<f:image class="img-fluid{extraImgClass}" alt="{altText}" image="{origFile}" />
 		</f:then>
 		<f:else>
 			<f:if condition="{file.properties.tx_t3sbootstrap_imgtag}">

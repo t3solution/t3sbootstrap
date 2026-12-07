@@ -4,6 +4,365 @@ Alle nennenswerten Änderungen an `EXT:t3sbootstrap`.
 
 ---
 
+## 5.3.62 — KI-Kennzeichnung, Sprunglinks, fremdes SCSS auf Wunsch
+
+Betrifft die folgenden Dateien:
+
+```
+CHANGELOG.md
+ext_conf_template.txt
+Classes/Backend/Hooks/OutsourcedFiles.php
+Classes/Components/Button.php
+Classes/Controller/ConfigController.php
+Classes/DataProcessing/ConfigProcessor.php
+Classes/Hooks/PageRenderer/PreProcessHook.php
+Classes/Service/CompileService.php
+Configuration/Sets/T3sbootstrap/setup.typoscript
+Classes/ViewHelpers/AiLabelViewHelper.php
+Resources/Public/Icons/AiLabel/ (12 SVG)
+Configuration/Sets/T3sbootstrap/constants.typoscript
+Configuration/Sets/T3sbootstrapContentBlocks/setup.typoscript
+Configuration/Sets/T3sbootstrapImage/settings.definitions.yaml
+Configuration/TCA/Overrides/sys_file_metadata.php
+Configuration/TCA/Overrides/sys_file_reference.php
+Configuration/TypoScript/Lib/ContentElement.typoscript
+ext_localconf.php
+ext_tables.sql
+Resources/Private/Backend/ContainerPreview/.../swiper_container/Preview.fluid.html
+Resources/Private/Language/de.locallang.xlf
+Resources/Private/Language/locallang.xlf
+Resources/Private/Partials/BackendLayouts/*.fluid.html
+Resources/Private/Partials/Content/Swiper/Default.fluid.html
+Resources/Private/Partials/Page/ExpandedContent/Bottom.fluid.html
+Resources/Private/Partials/Page/ExpandedContent/Top.fluid.html
+Resources/Private/Partials/Page/Footer.fluid.html
+Resources/Private/Partials/Page/Skiplinks.fluid.html
+Resources/Private/Templates/Content/ImageGallery.fluid.html
+```
+
+### Behoben — Seitentitel im oberen Zusatzbereich verschwand
+
+Steht *Seitentitel (h1)* auf *im oberen Zusatzbereich* und ist dieser Bereich auf
+einer Seite leer, wurde `ExpandedContent/Top` gar nicht erst ausgegeben — und mit
+ihm der Seitentitel. Die Seite stand ohne h1 da, weil ein Inhaltselement fehlte.
+Die Bedingung lässt den Bereich jetzt auch dann zu, wenn der Titel dort wohnt.
+Besteht seit 5.3.40.
+
+### Entfernt — `fontawesomeCss`
+
+`ext_localconf.php` fragte die Extension-Konfiguration nach einem Schlüssel, den
+`ext_conf_template.txt` nie definiert hat; die Konstante wurde nirgends gelesen.
+
+### Neu — Kennzeichnung von KI-Bildern
+
+Bilder, an denen KI beteiligt war, lassen sich mit dem Symbol kennzeichnen, das
+die Europäische Kommission dafür veröffentlicht. Abgeschaltet, solange
+`aiLabel` in der Extension-Konfiguration auf 0 steht — der Vorgabe.
+
+**Wo der Wert steht.** An der Datei, im Dateilisten-Modul: wie ein Bild entstanden
+ist, gehört zum Bild, nicht zu einer seiner Verwendungen. Wer es einmal
+kennzeichnet, muss nicht an jede Einbindung denken. An der Verwendung steht
+dasselbe Feld noch einmal, mit der Vorgabe *wie Datei* — für den Fall, dass eine
+einzelne Stelle abweichen soll, bis hin zu *keine Kennzeichnung*.
+
+Vier Werte: *keine*, *KI beteiligt*, *vollständig KI-generiert*, *teilweise
+KI-modifiziert*. Die drei letzten entsprechen den drei Symbolen der Kommission.
+
+Die Beschriftung der Symbole ist englisch und bleibt es — „AI GENERATED" und
+„AI MODIFIED" sind als Pfade eingestanzt, und die Kommission veröffentlicht keine
+andere Fassung. Mit `aiLabel = 2` steht der übersetzte Text daneben.
+
+Die Symbole liegen als SVG bei, in je vier Farbvarianten. Nur das Grundsymbol
+*KI beteiligt* ist ein rundes Abzeichen; die beiden anderen sind Pillen, in denen
+*AI GENERATED* bzw. *AI MODIFIED* steht — auf Englisch, so gibt die Kommission
+sie heraus.
+
+**Warum dafür ein ViewHelper nötig ist.** `FileReference::getProperties()` mischt
+Datei und Referenz und stellt anschließend jeden Referenzwert wieder her, der
+nicht `null` ist — eine leere Zeichenkette eingeschlossen. Die Vorgabe *wie
+Datei* hätte den Wert der Datei damit gelöscht statt geerbt. `AiLabelViewHelper`
+liest die Referenz roh und fällt auf die Datei zurück; er kommt auch mit blanken
+`File`-Objekten zurecht, wie sie aus Dateisammlungen und Ordnern stammen.
+
+**Ausgabe.** Ein eigenes Partial `Content/Media/AiLabel`, eingebunden überall dort,
+wo t3sbootstrap eine Abbildung rendert: Bild und Text-Medien, Galerie, Karussell,
+Swiper, Cards samt FlipCard und ProfileCard, Hover-Effekte sowie Liste und
+Einzelansicht der News. Der Copyright-Hinweis sitzt nur an sechs davon — bei einer
+Kennzeichnung wäre eine Lücke mehr als ein Schönheitsfehler.
+
+EXT:news löst Partials nur gegen seine eigenen Wurzelpfade auf, `Content/Media/AiLabel`
+liegt außerhalb davon. Im news-Partialbaum liegt deshalb eine Kopie, und
+`plugin.tx_news.settings` bekommt die drei Werte mit. Das Symbol sitzt standardmäßig oben
+links in der Abbildung, der Copyright-Hinweis unten rechts — Ecke und Farbvariante
+sind Site-Settings (`bootstrap.image.aiLabelPosition`, `…aiLabelColor`). Mit
+`aiLabel = 2` steht der Text daneben. Für Hilfstechnik trägt das Symbol ein
+`aria-label` mit demselben Text, in einfacher Sprache, wie von der Kommission
+gewünscht.
+
+**Was das nicht leistet.** Die Kommission verlangt, dass die Kennzeichnung auch
+nach dem Herunterladen oder Weiterteilen sichtbar bleibt. Ein Symbol auf der
+Seite überlebt kein Speichern des Bildes — das gehört ins Bild oder in die
+Datei-Metadaten und ist Sache des Werkzeugs, das das Bild erzeugt hat. Und:
+Welche Inhalte überhaupt gekennzeichnet werden müssen, entscheidet Artikel 50
+Absatz 4 der KI-Verordnung, nicht diese Extension. Die Symbole sind freiwillig,
+ihre Verwendung ist laut Kommission für sich genommen kein Nachweis von
+Konformität.
+
+Das Feld an den Metadaten trägt `l10n_mode => exclude`: wie ein Bild entstanden
+ist, hängt nicht von der Sprache ab. Ohne das bliebe ein Bild, das erst nach der
+Übersetzung seiner Metadaten gekennzeichnet wird, auf den übersetzten Seiten ohne
+Label.
+
+**Datenbankänderung:** je eine Spalte `tx_t3sbootstrap_ai_label` in
+`sys_file_reference` und `sys_file_metadata`. Nach dem Update einmal den
+Datenbankvergleich laufen lassen.
+
+Angeregt von Carsten Hager.
+
+### Neu — `additionalScssDirs`
+
+Seit 5.3.60 kompiliert t3sbootstrap nur noch SCSS aus dem eigenen
+Asset-Verzeichnis ([#537](https://github.com/t3solution/t3sbootstrap/issues/537)).
+Das war die Behebung eines Fehlers, hat aber Installationen getroffen, die genau
+darauf gebaut hatten: wer sein SCSS im Sitepackage liegen hatte und t3sbootstrap
+kompilieren ließ, stand ohne Compiler da
+([#541](https://github.com/t3solution/t3sbootstrap/issues/541)).
+
+Die neue Extension-Konfiguration `additionalScssDirs` nimmt weitere
+Verzeichnisse auf — komma-getrennt, `EXT:`-Pfade erlaubt:
+
+```
+additionalScssDirs = EXT:sitepackage/Resources/Public/Scss/, fileadmin/scss/
+```
+
+Leer gelassen bleibt es beim Verhalten von 5.3.60. `..` wird abgewiesen, nicht
+vorhandene Verzeichnisse werden verworfen.
+
+### Neu — Hinweis statt stiller Übergehung
+
+Wird eine `.scss`-Datei nicht kompiliert, weil sie außerhalb der erlaubten
+Verzeichnisse liegt, steht das jetzt im Log — einmal pro Datei und Request,
+mit dem Verweis auf `additionalScssDirs`. Vorher verschwand die Datei
+kommentarlos.
+
+### Behoben — ein Fehler im SCSS nahm die ganze Seite mit
+
+Der `catch`-Block des PageRenderer-Hooks verwarf die komplette Stylesheet-Liste,
+also auch fertiges CSS, das mit dem Fehler nichts zu tun hatte. Betroffene
+Seiten standen ohne jedes Stylesheet da. Verworfen wird jetzt nur noch eine
+`.scss`-Referenz — die kann der Browser ohnehin nicht verwenden —, alles
+andere bleibt stehen.
+
+### Geändert — Seitentitel „im Hauptinhalt“ steht jetzt auch dort
+
+Bei *Seitentitel (h1) → im Hauptinhalt* stand der Titel in den mehrspaltigen
+Backend-Layouts über dem Grid — über die volle Breite, also auch über der
+Sidebar. Gemeint war der Hauptinhalt, und beim einspaltigen Layout stand er von
+jeher innerhalb von `<main class="main-content">`.
+
+Jetzt in allen Layouts gleich: der Titel wird in `.main-content` gerendert. Der
+eigene Container des Titels entfällt dabei, solange die Zeile einen hat — die
+Spalte steht bereits darin; hat die Seite keinen Container, bleibt er.
+
+Betrifft `TwoCol_3-9`, `TwoCol_9-3` und `ThreeCol`. Wer die Partials ausgelagert
+hat, muss nachziehen.
+
+### Behoben — Navbar-Breakpoint galt für alle Sites
+
+Bei mehreren Rootseiten schrieb `OutsourcedFiles` in jeden
+`[site("rootPageId") == …]`-Block dieselbe Breite — nämlich die des gerade
+gespeicherten Datensatzes. Wer die Breite einer Site änderte, stellte damit alle
+um; die zuletzt gespeicherte gewann.
+
+Die Breite wird jetzt je Konfigurationsdatensatz ermittelt. Das `t3sbsetup.typoscript`
+nennt sie außerdem nicht mehr als festen Wert, sondern als Konstante — wie jeden
+anderen Schlüssel auch, denn ein fester Wert dort hätte den Unterschied wieder
+eingeebnet.
+
+### Behoben — drei Übersetzungen in der Swiper-Vorschau
+
+Im Vorschau-Template des Swiper-Containers stand `locallang_be.flexform.…` statt
+`locallang_be.xlf:flexform.…`. Der Schlüssel ließ sich nicht auflösen, und die
+Vorschau zeigte statt *Navigation*, *Pagination* und *Autoplay* dreimal nur
+`: true`. Vier Stellen waren betroffen, die vierte ist *Custom JS*.
+
+### Behoben — fehlendes Komma im Swiper-JavaScript
+
+In `Content/Swiper/Default.fluid.html` fehlte hinter `b10` ein Komma. Der Browser
+liest die folgenden Zuweisungen dadurch nicht mehr als Teil der
+`var`-Deklaration, sondern legt globale Variablen an — ohne Strict Mode ohne
+Fehlermeldung.
+
+### Entfernt — die Rasterkopie in `fileadmin/`
+
+Das Backend-Modul kopierte beim Öffnen `raster.png` nach
+`fileadmin/T3SB/Resources/Public/Images/` und legte das Verzeichnis dafür an. Die
+Kopie liest längst niemand mehr: `BackgroundImageUtility` holt das Raster über
+die System-Resource-API direkt aus der Extension. Die Kopie, die Konstante
+`rasterPath` und die beiden Klassenkonstanten sind entfallen. Ein vorhandenes
+`fileadmin/T3SB/` kann gelöscht werden, sofern dort nichts anderes liegt.
+
+### Behoben — Funde aus einem Code-Review
+
+Ein Anwender hat 5.3.62 durchsehen lassen. Was davon trug:
+
+**Verschachtelte Links im Swiper.** Hatte ein Bild im Slide einen Link, stand
+`<a class="card-imglink"><a class="ce-link">…</a></a>` im Markup — ungültiges
+HTML, und im Zoom-Fall übernahm der innere Link, statt die Lightbox zu öffnen.
+Die Section setzt den Link jetzt als einzige Stelle; im Zoom-Fall bekommt sie
+`noLink` mit.
+
+**Originalbild über einen festen Pfad.** `src="fileadmin/{file.identifier}"`
+erzeugte einen doppelten Schrägstrich und fand Dateien außerhalb der
+Standard-Ablage nie. Drei Stellen — Swiper, Karussell und `Media/Rendering/Image`
+— nehmen jetzt die Originaldatei über FAL.
+
+**SCSS-Fallback griff zu weit.** Steigt der Parser aus, weil eine andere
+Extension scssphp 2.x mitbringt, lieferte `getCompiledFile()` für *jede* `.scss`
+`bootstrap.min.css` zurück — auch für Dateien aus `additionalScssDirs`. Bootstrap
+wäre doppelt geladen und das fremde SCSS verschwunden. Der Ersatz gilt jetzt nur
+noch für Dateien unterhalb des eigenen Asset-Verzeichnisses.
+
+**`disableOnInteraction` an der falschen Stelle.** Die Option stand auf oberster
+Ebene, Swiper liest sie nur innerhalb von `autoplay`. Mit Swiper 12 folgenlos,
+davor stoppte das Autoplay nach der ersten Bedienung.
+
+**Unaufgelöste Platzhalter im erzeugten Setup.** `buildSetup()` schrieb eine
+Zeile je Model-Property, `getConstants()` aber nur je TCA-Spalte — für
+`jumbotronRounded`, `expandedcontentEnablebottom`, `updated` und `pid` blieb
+`{$bootstrap.config.…}` als Text stehen. Beide Dateien kommen jetzt aus
+derselben Quelle, die Reflection entfällt.
+
+**Zeilenumbrüche im `class`-Attribut.** `f:variable` mit öffnendem und
+schließendem Tag nimmt Umbruch und Tab in den Wert. In `OneCol` landete das im
+`class` von `<main>`. Fünf Stellen auf die einzeilige Schreibweise umgestellt.
+
+**Kleinkram.** Ein ungeprüfter Zugriff auf die Metadaten des SCSS-Caches
+(`AbstractParser`), `is_array($params[$key])` ohne `??`, die ungenutzte Konstante
+`MANAGED_ASSETS` samt abgebrochenem Kommentar, die tote Konstante
+`bootstrap.extconf.customSectionOrder`, ein in `MediaViewHelper` erneut
+registriertes `additionalAttributes`, und der Autoload-Namespace in
+`ext_emconf.php` (`T3sbs` statt `T3SBS`).
+
+Nicht übernommen wurde der Vorschlag, den Hinweis auf nicht kompiliertes SCSS auf
+`debug` herunterzustufen: TYPO3 schreibt per Vorgabe ab `warning`, der Hinweis
+wäre genau dort unsichtbar, wo er gebraucht wird.
+
+### Geändert — Sprunglinks treffen jetzt den Hauptinhalt ([#542](https://github.com/t3solution/t3sbootstrap/issues/542))
+
+Die Sprunglinks (`bootstrap.skiplinks`) kannten nur Navigation, Inhalt und
+Fußzeile. Die optionalen Bereiche ober- und unterhalb des Inhalts waren nicht
+erreichbar — gemeldet von einem Prüfwerkzeug für Barrierefreiheit.
+
+Dabei kamen zwei ältere Schwächen mit heraus:
+
+**Das Ziel war der Rahmen, nicht der Inhalt.** „Skip to main content" zeigte auf
+`#page-content`, und dieser Wrapper umschließt das komplette Backend-Layout —
+der Sprung landete *vor* dem optionalen Bereich, nicht dahinter. Das `<main>`
+hatte gar keine `id`. Es hat jetzt `id="main-content"`, und der Link zielt
+dorthin.
+
+**Der Fokus blieb stehen.** Nur `#main-navbar` trug `tabindex="-1"`. Ohne das
+scrollt der Browser zwar, lässt den Tastaturfokus aber auf dem Sprunglink —
+genau der Befund, den Prüfwerkzeuge zu WCAG 2.4.1 melden. Alle Sprungziele
+tragen es jetzt.
+
+Die Liste folgt der Dokumentreihenfolge: Navigation, Inhalt oberhalb,
+Hauptinhalt, Inhalt unterhalb, Fußzeile. Die beiden optionalen erscheinen nur,
+wenn ihr Bereich eingeschaltet **und** befüllt ist.
+
+Die Beschriftungen standen fest auf Englisch im Template. Sie liegen jetzt als
+fünf Schlüssel `skiplink.*` in `locallang.xlf` und `de.locallang.xlf`.
+
+Der Kontrast der Sprunglinks reichte nicht: die Linkfarbe des Themes auf
+`aliceblue` ergab 4,2:1, verlangt sind 4,5:1 (WCAG 1.4.3) — bei einem dunklen
+Theme war es schlechter. Vorder- und Hintergrundfarbe stehen jetzt beide fest,
+mit 12,6:1 und unabhängig vom Theme.
+
+Die Seitenleisten tragen jetzt einen Namen ([#543](https://github.com/t3solution/t3sbootstrap/issues/543)):
+`aria-label` über `landmark.asideLeft` und `landmark.asideRight`. `<aside>` ist an
+dieser Stelle ohnehin eine Landmark — ein `role="complementary"` wäre nur eine
+Wiederholung —, aber im dreispaltigen Layout stehen zwei davon nebeneinander, und
+ohne Namen sind sie in der Landmark-Navigation nicht auseinanderzuhalten.
+
+Die beiden optionalen Bereiche sind außerdem Landmarks geworden: `role="region"`
+mit einem übersetzten `aria-label` (`landmark.contentTop` / `landmark.contentBottom`).
+Navigation, Hauptinhalt und Fußzeile sind es über `<nav>`, `<main>` und `<footer>`
+längst — die beiden Bereiche waren die einzigen Sprungziele ohne. Werkzeuge zur
+Landmark-Navigation finden sie jetzt.
+
+Danke an @wini2 für den Bericht und den Entwurf.
+
+### Behoben — Content Blocks mit Bild brachen ab
+
+Mit dem optionalen Set `t3sbs/t3sbootstrap-content-blocks` warf ein Content
+Block, dessen Feld `image` gefüllt war, eine PHP-Warnung — und wo Warnungen als
+Exception behandelt werden, die ganze Seite:
+
+```
+Undefined array key "breakpoint" in BootstrapProcessor.php
+```
+
+Das Set hängte den `BootstrapProcessor` an `lib.contentBlock`, kopierte aber nur
+die beiden `dataProcessing`-Einträge. Die `settings`, aus denen der Processor
+seine Konfiguration liest, blieben dort leer. Sie werden jetzt mitkopiert — aus
+derselben Quelle wie die Processors, also ohne zweite Stelle zum Pflegen.
+
+Dazu bekommt `lib.contentBlock` zwei Partial-Pfade: Content Blocks lösen Partials
+nur gegen den eigenen Ordner auf, ein Block-Template kam also an kein einziges
+Partial von t3sbootstrap heran — weder `Media/AiLabel` noch den
+Copyright-Hinweis. Die Pfade liegen unter der 20, die Content Blocks für den
+Block selbst vergibt, ein gleichnamiges Partial im Block gewinnt also weiterhin.
+
+Damit wären auch die Container betroffen gewesen: `background_wrapper` hätte
+`null` bekommen, wo ein Array erwartet wird. Die vier Zugriffe im Processor sind
+zusätzlich abgesichert, denn `lib.contentBlock` kann von jeder Installation
+umdefiniert werden.
+
+Danke an Carsten für Analyse und Lösungsvorschlag — beides trug.
+
+### Behoben — Bootstrap-4-Reste in den Templates
+
+Vier Klassen bzw. Attribute stammten noch aus Bootstrap 4 und waren seit dem
+Wechsel auf 5 wirkungslos:
+
+* `ImageGallery`: `ml-2` am Zoom-Overlay — ersatzlos entfernt statt in `ms-2`
+  übersetzt. Die Klasse war seit dem Wechsel wirkungslos, und kein anderes
+  Overlay hat einen Rand; `ms-2` hätte die Galerie nach Jahren verschoben.
+* News, Tag-Liste: `badge-light` → `text-bg-light`. Die Zähler-Badge auf dem
+  Tag-Button hatte keine Fläche mehr und stand als blanker Text im Button.
+* News, Copyright-Toast: `data-autohide` → `data-bs-autohide`. Das Attribut
+  sollte den Toast offen halten, wurde aber nicht gelesen — der Hinweis
+  verschwand nach fünf Sekunden.
+* Backend-Modul: `btn-block` → `w-100` an den beiden Bearbeiten-Schaltflächen.
+  Im Backend gibt es kein `.btn-block`, die Buttons waren nicht durchgehend
+  breit.
+
+Dazu kommen zwei tote, aber harmlose Reste, die unangetastet bleiben:
+`card-deck` in den ke_search-Ergebnisreihen (die `row-cols-*` daneben machen die
+Arbeit) und `form-group` im Formular von indexed_search.
+
+### Entfernt — drei tote Konstanten
+
+`t3sbconcatenate` und `t3sbminify` wurden in `Sets/T3sbootstrap/setup.typoscript`
+dreimal zugewiesen, aber nirgends definiert und nirgends gelesen — sie standen
+als unaufgelöste `{$…}`-Platzhalter in der Konfiguration.
+
+### Behoben — Menülink mit `_blank` landete im selben Fenster
+
+Eine Seite vom Typ *Link* mit externer URL und „Neues Fenster“ wurde in der
+Navbar mit `target="_self"` ausgegeben. Der Menüpunkt führt das von typolink
+aufgelöste Ziel in `target` mit; `ConfigProcessor` las aber nur die Spalte
+`pages.target`, die bei diesem Seitentyp leer bleibt. Das aufgelöste Ziel hat
+jetzt Vorrang, die bisherigen Fallbacks bleiben. Die zweite Ebene las es schon
+immer richtig.
+
+Dasselbe im Button-Dropdown: dort stand `_self` fest im Code und überschrieb
+das Ziel aus dem Typolink-Feld des Flexforms. Die Zeile ist entfallen, typolink
+setzt das Ziel selbst.
+
+---
+
 ## 5.3.61 — PHP-Warnung beim Container-Override
 
 Reine Fehlerbehebung, keine neuen Funktionen.

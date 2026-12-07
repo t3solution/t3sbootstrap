@@ -58,6 +58,8 @@
 					</f:if>
 				</f:else>
 			</f:if>
+			<f:comment> AI label </f:comment>
+			<f:render partial="Media/AiLabel" arguments="{file: file}" />
 			<f:comment> Copyright notice && !{celink} </f:comment>
 			<f:if condition="{file.properties.tx_t3sbootstrap_copyright} || {file.properties.copyright}">
 				<f:if condition="{settings.imgCopyright} == 2 && !{celink}">

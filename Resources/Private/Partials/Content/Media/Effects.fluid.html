@@ -3,6 +3,7 @@
 <f:comment> Effects </f:comment>
 <f:asset.css identifier="hoverEffects" href="EXT:t3sbootstrap/Resources/Public/Styles/hoverEffects.css" media="all" />
 <figure class="image {file.properties.tx_t3sbootstrap_hover_effect}{addmedia.figureclass}{f:if(condition: file.properties.tx_t3sbootstrap_extra_class, then: ' {file.properties.tx_t3sbootstrap_extra_class}')}">
+	<f:render partial="Media/AiLabel" arguments="{file: file}" />
 	<f:render partial="Media/Rendering/Image" arguments="{file: file, dimensions: dimensions, addmedia: addmedia, ratio: ratio, notitle: 'true'}" />
 	<figcaption class="image-caption">
 	<f:switch expression="{file.properties.tx_t3sbootstrap_hover_effect}">

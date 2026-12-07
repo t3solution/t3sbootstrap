@@ -27,6 +27,9 @@ plugin.tx_news {
 		srcsetTablet = {$bootstrap.image.srcsetTablet}
 		srcsetMobile = {$bootstrap.image.srcsetMobile}
 		imgCopyright = {$bootstrap.extconf.imgCopyright}
+		aiLabel = {$bootstrap.extconf.aiLabel}
+		aiLabelColor = {$bootstrap.image.aiLabelColor}
+		aiLabelPosition = {$bootstrap.image.aiLabelPosition}
 		lazyLoad = {$bootstrap.extconf.lazyLoad}
 		magnifying = {$bootstrap.config.magnifying}
 		cdn = {$bootstrap.cdn.enable}

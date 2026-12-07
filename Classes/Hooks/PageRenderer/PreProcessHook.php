@@ -12,37 +12,18 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 class PreProcessHook
 {
-    /**
-     * Assets written by t3sbootstrap:cdnToLocal and referenced from TypoScript
-     * or from the Fluid templates. Before v5.3.50 they lived in
-     * into the asset directory on the first frontend request after an update.
-     */
-    private const MANAGED_ASSETS = [
-        'T3SB-CSS/bootstrap.min.css',
-        'T3SB-CSS/googlefonts.css',
-        'T3SB-CSS/animate.compat.css',
-        'T3SB-CSS/baguetteBox.min.css',
-        'T3SB-CSS/halkaBox.min.css',
-        'T3SB-CSS/glightbox.min.css',
-        'T3SB-CSS/swiper-bundle.min.css',
-        'T3SB-JS/jquery.min.js',
-        'T3SB-JS/popper.js',
-        'T3SB-JS/bootstrap.min.js',
-        'T3SB-JS/bootstrap.bundle.min.js',
-        'T3SB-JS/lazyload.min.js',
-        'T3SB-JS/baguetteBox.min.js',
-        'T3SB-JS/halkaBox.min.js',
-        'T3SB-JS/glightbox.min.js',
-        'T3SB-JS/swiper-bundle.min.js',
-        'T3SB-JS/masonry.pkgd.min.js',
-        'T3SB-JS/jarallax.min.js',
-        'T3SB-JS/jarallax-video.min.js',
-    ];
 
     /**
      * @var \T3SBS\T3sbootstrap\Service\CompileService
      */
     protected $compileService;
+
+    /**
+     * Files already noted, so the log gets one line per file and request.
+     *
+     * @var array<string, true>
+     */
+    private static array $noted = [];
 
 
     /**
@@ -58,17 +39,24 @@ class PreProcessHook
 
         foreach (['cssLibs', 'cssFiles'] as $key) {
             $files = [];
-            if (is_array($params[$key])) {
+            if (is_array($params[$key] ?? null)) {
                 foreach ($params[$key] as $file => $settings) {
                     try {
                         $compiledFile = $this->getCompileService()->getCompiledFile($GLOBALS['TYPO3_REQUEST'], $file);
                     } catch (\Throwable $exception) {
-                        // Invalid scss or a missing @import must not end the request. The
-                        // file is dropped rather than kept: the reference points at the
-                        // .scss source, which the browser cannot use anyway.
+                        // Invalid scss or a missing @import must not end the request.
                         GeneralUtility::makeInstance(LogManager::class)
                             ->getLogger(__CLASS__)
                             ->error('Could not compile "' . $file . '": ' . $exception->getMessage(), ['exception' => $exception]);
+
+                        // A .scss reference is dropped - the browser cannot use the source
+                        // anyway. Anything else is kept: it is usable css, and a failure
+                        // somewhere else is no reason to throw it away. Dropping it took
+                        // whole pages down to no styling at all.
+                        if (!str_ends_with(strtolower((string)(parse_url($file, PHP_URL_PATH) ?: $file)), '.scss')) {
+                            $files[$file] = $settings;
+                        }
+
                         continue;
                     }
 
@@ -76,6 +64,7 @@ class PreProcessHook
                         $settings['file'] = $compiledFile;
                         $files[$compiledFile] = $settings;
                     } else {
+                        $this->noteUncompiledScss($file);
                         $files[$file] = $settings;
                     }
                 }
@@ -85,6 +74,31 @@ class PreProcessHook
     }
 
 
+
+    /**
+     * A scss file we do not compile is handed on unchanged - which is right, it belongs to
+     * someone else. But if nobody else compiles it either, the browser gets scss and
+     * silently ignores it. Up to 5.3.59 t3sbootstrap compiled every scss of the page, so
+     * this is the one case where the change is noticeable. One line per file and request
+     * turns a silent failure into something findable.
+     */
+    private function noteUncompiledScss(string $file): void
+    {
+        $path = (string)(parse_url($file, PHP_URL_PATH) ?: $file);
+
+        if (!str_ends_with(strtolower($path), '.scss') || isset(self::$noted[$file])) {
+            return;
+        }
+
+        self::$noted[$file] = true;
+        GeneralUtility::makeInstance(LogManager::class)
+            ->getLogger(__CLASS__)
+            ->notice(
+                'Passed on uncompiled: "' . $file . '" is not below the t3sbootstrap asset '
+                . 'directory, so another extension has to compile it - or name its directory '
+                . 'in the extension configuration "additionalScssDirs".'
+            );
+    }
 
     /**
      * Get the compile service

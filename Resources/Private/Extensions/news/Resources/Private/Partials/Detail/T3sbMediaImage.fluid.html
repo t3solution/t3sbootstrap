@@ -2,6 +2,7 @@
 	  xmlns:n="http://typo3.org/ns/GeorgRinger/News/ViewHelpers" data-namespace-typo3-fluid="true">
 
 <figure class="image text-center{f:if(condition: mediaElement.originalResource.properties.tx_t3sbootstrap_extra_class, then: ' {mediaElement.originalResource.properties.tx_t3sbootstrap_extra_class}')}">
+	<f:render partial="Media/AiLabel" arguments="{file: mediaElement}" />
 	<f:if condition="{mediaElement.link}">
 		<f:then>
 			<f:link.typolink parameter="{mediaElement.link}" target="{n:targetLink(link:mediaElement.link)}">
@@ -176,7 +177,7 @@ function t3sbCopyright() {
 	<span class="img-copyright {file.originalResource.properties.tx_t3sbootstrap_copyright_color}">
 		 &copy;
 	</span>
-	<div id="toast-{file.originalResource.properties.uid}" role="alert" aria-live="assertive" aria-atomic="true" class="toast" data-autohide="false">
+	<div id="toast-{file.originalResource.properties.uid}" role="alert" aria-live="assertive" aria-atomic="true" class="toast" data-bs-autohide="false">
 		<div class="toast-header">
 			<strong class="me-auto">Copyright</strong>
 			<button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>

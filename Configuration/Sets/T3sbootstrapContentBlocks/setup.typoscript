@@ -31,6 +31,22 @@
 #	raw tt_content row.
 #
 lib.contentBlock {
+	# Content blocks resolve partials against their own folder only, so a block
+	# template cannot reach a t3sbootstrap partial - Media/AiLabel, the copyright
+	# note and the rest. Added below the block's own 20, so a block of the same
+	# name still wins.
+	partialRootPaths {
+		15 = EXT:t3sbootstrap/Resources/Private/Partials/
+		16 = EXT:t3sbootstrap/Resources/Private/Partials/Content/
+	}
+
+	# The processor reads its configuration from these settings - the same ones
+	# lib.contentElement carries. Without them an element with an image reaches
+	# an undefined "breakpoint", and a container would pass null where an array
+	# is expected. Copied for the same reason as the processors below: one
+	# definition, no second place to keep in sync.
+	settings < lib.contentElement.settings
+
 	dataProcessing {
 		# t3sbootstrap's FlexForm - the processor reads its configuration from it.
 		5 < lib.contentElement.dataProcessing.5

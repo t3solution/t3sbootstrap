@@ -23,6 +23,10 @@ Editors get rich, ready-to-use Bootstrap content elements. Integrators get a cle
   - [Via TYPO3 Extension Repository (TER)](#via-typo3-extension-repository-ter)
 - [Setup after installation](#setup-after-installation)
 - [Configuration](#configuration)
+  - [RTE feature switches](#rte-feature-switches)
+  - [AI label for pictures](#ai-label-for-pictures)
+  - [Additional SCSS directories](#additional-scss-directories)
+  - [Using t3sbootstrap partials elsewhere](#using-t3sbootstrap-partials-elsewhere)
 - [The t3sbootstrap ecosystem](#the-t3sbootstrap-ecosystem)
 - [Documentation & Demos](#documentation--demos)
 - [Support the project](#support-the-project)
@@ -147,6 +151,75 @@ loaded, so existing alerts, columns and code blocks remain editable and are writ
 unchanged. Style groups behave the same way: their element/class pairs move to the General HTML
 Support whitelist before the entry leaves the dropdown, so classes already set in the content
 survive the round trip.
+
+### AI label for pictures
+
+Pictures an AI had a hand in can be marked with the symbols the European Commission
+publishes for that purpose. Off by default.
+
+Switch it on under Settings → Extension Configuration → `t3sbootstrap` → **t3SB** →
+*AI label (Image/FAL)*: `1` shows the symbol, `2` adds a text beside it.
+
+The label is set **per file** in the file list, under *Alternative text* and
+*Description* — a picture made by an AI stays one wherever it is used. A single use
+may differ: the same field sits in the image form of the content element, with
+*like the file* as its default, down to *no label*.
+
+Which corner the symbol sits in, and which of the four colour variants is used, are
+website settings: `bootstrap.image.aiLabelPosition` and `bootstrap.image.aiLabelColor`.
+
+Two things this does not do, and cannot:
+
+* The symbol lives on the page. It does not survive a download of the picture — that
+  would have to be burnt into the file or written to its metadata, which is the job of
+  whatever produced the picture.
+* It does not make anyone compliant. Article 50(4) of the AI Act decides what has to be
+  disclosed, and the Commission states that using the symbols is not in itself a proof
+  of compliance.
+
+The wording of the symbols is English and stays that way: "AI GENERATED" and
+"AI MODIFIED" are cut into the files as paths. The text beside the symbol, and the
+`aria-label` a screen reader announces, follow the page language.
+
+### Additional SCSS directories
+
+Up to 5.3.59 t3sbootstrap compiled **every** `.scss` of a page, including those of other
+extensions. That took the work away from extensions meant to do it and broke
+installations bringing their own scssphp, so since 5.3.60 only files below the asset
+directory are touched.
+
+To have t3sbootstrap compile your own files again, name their directories under
+Settings → Extension Configuration → `t3sbootstrap` → **Advanced** →
+*Additional SCSS directories*:
+
+```
+EXT:my_sitepackage/Resources/Public/Scss/, fileadmin/scss/
+```
+
+Comma separated, `EXT:` paths or paths relative to the public directory,
+subdirectories included. Empty keeps the behaviour of 5.3.60.
+
+Mind that these files are compiled on their own, without Bootstrap's sass context:
+`$primary` and the mixins are not available in them, the custom properties
+`var(--bs-primary)` and friends are. A file that is passed on uncompiled is written to
+the log, so a missing style is findable.
+
+### Using t3sbootstrap partials elsewhere
+
+Partials such as `Media/AiLabel` or `Media/CopyrightNote` live in
+`EXT:t3sbootstrap/Resources/Private/Partials/`. Fluid finds them only where
+t3sbootstrap sets the paths itself — its own templates, the EXT:news templates it
+ships, and, since 5.3.62, content blocks through the set
+`t3sbs/t3sbootstrap-content-blocks`.
+
+Anywhere else the path has to be added, for instance in a sitepackage:
+
+```typoscript
+page.10.partialRootPaths.15 = EXT:t3sbootstrap/Resources/Private/Partials/
+```
+
+Without it Fluid throws `InvalidPartialException`, and a partial cannot be marked
+optional.
 
 ## The t3sbootstrap ecosystem
 

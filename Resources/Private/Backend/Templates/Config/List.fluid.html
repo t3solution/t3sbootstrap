@@ -20,7 +20,7 @@
 	<div class="card-body">
 		<f:if condition="{config}">
 			<f:then>
-				<a class="btn btn-block edit-btn mb-3" style="background-color: #6a10f3; color: #fff;" href="{be:uri.editRecord(uid:config.uid, table:'tx_t3sbootstrap_domain_model_config', returnUrl:'{f:be.uri(route: \'web_t3sbootstrap\', parameters=\'{id:currentUid}\')}')}">
+				<a class="btn w-100 edit-btn mb-3" style="background-color: #6a10f3; color: #fff;" href="{be:uri.editRecord(uid:config.uid, table:'tx_t3sbootstrap_domain_model_config', returnUrl:'{f:be.uri(route: \'web_t3sbootstrap\', parameters=\'{id:currentUid}\')}')}">
 					<f:translate key="editconfig" />
 				</a>
 			</f:then>
@@ -31,7 +31,7 @@
 				
 				<f:if condition="{admin}">
 					<f:variable name="negativeCurrentUid">-{currentUid}</f:variable>
-					<a class="btn btn-block edit-btn mb-3" style="background-color: #6a10f3; color: #fff;" 
+					<a class="btn w-100 edit-btn mb-3" style="background-color: #6a10f3; color: #fff;" 
 					href="{be:uri.newRecord(defaultValues:{tx_t3sbootstrap_domain_model_config: {homepage_uid:rootPageId}}, pid:currentUid,uid:negativeCurrentUid table:'tx_t3sbootstrap_domain_model_config', returnUrl:'{f:be.uri(route: \'web_t3sbootstrap\', parameters=\'{id:currentUid}\')}')}">
 					<f:translate key="newmainconfig" />
 					</a>

@@ -14,7 +14,6 @@ use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Service\CacheService;
-use TYPO3\CMS\Extbase\Reflection\ReflectionService;
 use TYPO3\CMS\Core\Exception\SiteNotFoundException;
 
 
@@ -33,7 +32,6 @@ final readonly class OutsourcedFiles
 		private ConfigRepository $configRepository,
 		private FlashMessageService $flashMessageService,
 		private SiteFinder $siteFinder,
-		private ReflectionService $reflectionService,
 		private AssetPathService $assetPathService,
 	) {
 	}
@@ -186,11 +184,10 @@ final readonly class OutsourcedFiles
 		// the files are about to change - every "verified" verdict is stale now
 		$this->removeVerifiedMarkers();
 
-		$breakpointWidth = $this->resolveBreakpointWidth($rootConfig, $currentUid);
 		[$configurations, $siterootCount] = $this->collectConfigurations();
 
-		$setup = $this->buildSetup($rootConfig, $breakpointWidth);
-		$constants = $this->buildConstants($configurations, $siterootCount, $breakpointWidth);
+		$setup = $this->buildSetup($rootConfig);
+		$constants = $this->buildConstants($configurations, $siterootCount);
 
 		// derived from the configuration record, restorable at any time
 		$customPath = $this->assetPathService->getTypoScriptPath();
@@ -254,7 +251,8 @@ final readonly class OutsourcedFiles
 		} catch (SiteNotFoundException $e) {
 			$this->addFlashMessage(
 				sprintf('No site config found for page %d: %s', $currentUid, $e->getMessage()),
-				'Warning'
+				'Warning',
+				ContextualFeedbackSeverity::WARNING,
 			);
 			return $fallback;
 		}
@@ -295,18 +293,19 @@ final readonly class OutsourcedFiles
 		return [$configurations, $siterootCount];
 	}
 
-	private function buildSetup(Config $rootConfig, string $breakpointWidth): string
+	private function buildSetup(Config $rootConfig): string
 	{
 		$setup = '';
 
-		foreach ($this->getConfigPropertyNames($rootConfig) as $key) {
-			if (str_starts_with($key, '_')) {
-				continue;
-			}
+		// the same keys getConstants() writes - a key without a constant would stay in
+		// the file as the literal {$bootstrap.config.x}
+		foreach ($this->getConstantNames($rootConfig) as $key) {
 			$setup .= 'page.10.settings.config.' . $key . ' = {$bootstrap.config.' . $key . '}' . PHP_EOL;
 		}
 
-		$setup .= 'page.10.settings.config.navbarBreakpointWidth = ' . $breakpointWidth . PHP_EOL;
+		// the width is a constant like every other key - the constants file sets it per
+		// site, a literal here would be the same value for all of them
+		$setup .= 'page.10.settings.config.navbarBreakpointWidth = {$bootstrap.config.navbarBreakpointWidth}' . PHP_EOL;
 
 		return $setup;
 	}
@@ -314,7 +313,7 @@ final readonly class OutsourcedFiles
 	/**
 	 * @param array<int, Config> $configurations
 	 */
-	private function buildConstants(array $configurations, int $siterootCount, string $breakpointWidth): string
+	private function buildConstants(array $configurations, int $siterootCount): string
 	{
 		$filecontent = '';
 
@@ -322,6 +321,10 @@ final readonly class OutsourcedFiles
 			if ($siterootCount === 0 || (int)$config->getPid() !== (int)$config->getHomepageUid()) {
 				continue;
 			}
+
+			// every site gets the width of ITS own record - taking it from the record
+			// being saved wrote the same width into every block, so the last save won
+			$breakpointWidth = $this->resolveBreakpointWidth($config, (int)$config->getPid());
 
 			if ($siterootCount === 1) {
 				$filecontent .= $this->getConstants($config);
@@ -370,17 +373,22 @@ final readonly class OutsourcedFiles
 	}
 
 	/**
-	 * Return the property names of the Config model via Reflection.
+	 * The constants getConstants() produces, by name. Both files are built from the
+	 * TCA columns, so setup and constants cannot drift apart.
 	 *
 	 * @return list<string>
 	 */
-	private function getConfigPropertyNames(Config $config): array
+	private function getConstantNames(Config $config): array
 	{
-		$reflection = $this->reflectionService->getClassSchema(Config::class);
-			
-		$names = [];
-		foreach ($reflection->getProperties() as $property) {
-			$names[] = $property->getName();
+		$names = ['uid'];
+
+		foreach (array_keys($GLOBALS['TCA'][self::TABLE]['columns'] ?? []) as $tcaField) {
+			$field = GeneralUtility::underscoredToLowerCamelCase($tcaField);
+			$getter = 'get' . GeneralUtility::underscoredToUpperCamelCase($field);
+
+			if (method_exists($config, $getter) && is_scalar($config->$getter())) {
+				$names[] = $field;
+			}
 		}
 
 		return $names;
@@ -439,13 +447,17 @@ final readonly class OutsourcedFiles
 		}
 	}
 
-	private function addFlashMessage(string $text, string $header): void
+	private function addFlashMessage(
+		string $text,
+		string $header,
+		ContextualFeedbackSeverity $severity = ContextualFeedbackSeverity::ERROR,
+	): void
 	{
 		$message = GeneralUtility::makeInstance(
 			FlashMessage::class,
 			$text,
 			$header,
-			ContextualFeedbackSeverity::ERROR,
+			$severity,
 			true,
 		);
 		$this->flashMessageService->getMessageQueueByIdentifier()->enqueue($message);

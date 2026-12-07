@@ -64,6 +64,9 @@ lib.contentElement {
 		linkHoverEffect = {$bootstrap.extconf.linkHoverEffect}
 		lazyLoad = {$bootstrap.extconf.lazyLoad}
 		imgCopyright = {$bootstrap.extconf.imgCopyright}
+		aiLabel = {$bootstrap.extconf.aiLabel}
+		aiLabelColor = {$bootstrap.image.aiLabelColor}
+		aiLabelPosition = {$bootstrap.image.aiLabelPosition}
 		animateCss = {$bootstrap.extconf.animateCss}
 		animateVersion = {$bootstrap.cdn.animate}
 		masonryVersion = {$bootstrap.cdn.masonry}

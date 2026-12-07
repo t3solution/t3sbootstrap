@@ -12,7 +12,7 @@
 </html>
 
 <f:section name="Inside">
-<div id="expanded-content-bottom"{f:if(condition: '{config.expandedcontentBottom.class}', then: ' class="{config.expandedcontentBottom.class}"')}>
+<div id="expanded-content-bottom" tabindex="-1" role="region" aria-label="{f:translate(id: 'LLL:EXT:t3sbootstrap/Resources/Private/Language/locallang.xlf:landmark.contentBottom')}"{f:if(condition: '{config.expandedcontentBottom.class}', then: ' class="{config.expandedcontentBottom.class}"')}>
 	<div class="{config.expandedcontentBottom.container}">
 		<f:render section="Content" arguments="{_all}" />
 	</div>
@@ -21,14 +21,14 @@
 
 <f:section name="Outside">
 <div class="{config.expandedcontentBottom.container}">
-	<div id="expanded-content-bottom"{f:if(condition: '{config.expandedcontentBottom.class}', then: ' class="{config.expandedcontentBottom.class}"')}>
+	<div id="expanded-content-bottom" tabindex="-1" role="region" aria-label="{f:translate(id: 'LLL:EXT:t3sbootstrap/Resources/Private/Language/locallang.xlf:landmark.contentBottom')}"{f:if(condition: '{config.expandedcontentBottom.class}', then: ' class="{config.expandedcontentBottom.class}"')}>
 		<f:render section="Content" arguments="{_all}" />
 	</div>
 </div>
 </f:section>
 
 <f:section name="Default">
-<div id="expanded-content-bottom"{f:if(condition: '{config.expandedcontentBottom.class}', then: ' class="{config.expandedcontentBottom.class}"')}>
+<div id="expanded-content-bottom" tabindex="-1" role="region" aria-label="{f:translate(id: 'LLL:EXT:t3sbootstrap/Resources/Private/Language/locallang.xlf:landmark.contentBottom')}"{f:if(condition: '{config.expandedcontentBottom.class}', then: ' class="{config.expandedcontentBottom.class}"')}>
 	<f:render section="Content" arguments="{_all}" />
 </div>
 </f:section>

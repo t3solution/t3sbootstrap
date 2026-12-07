@@ -1,18 +1,48 @@
 <html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
 
+<f:comment>
+	The links follow the order of the document: navbar, the optional content
+	above, the main content, the optional content below, the footer. The two
+	optional ones appear only when their region is switched on AND filled -
+	hasContent is set by the ConfigProcessor under exactly that condition.
+
+	"Main content" means main, not the page-content wrapper around the whole
+	backend layout: that one starts above the optional content, so a jump landed
+	before it, not past it.
+
+	Every target carries tabindex="-1". Without it the browser scrolls but
+	leaves the keyboard focus on the link, which is the failure accessibility
+	checkers report for skip links (WCAG 2.4.1).
+</f:comment>
 <f:if condition="{config.navbar}">
-<a class="visually-hidden-focusable skip-link" onClick="removehash()" href="#main-navbar"><span>Skip to main navigation</span></a>
+<a class="visually-hidden-focusable skip-link" onClick="removehash()" href="#main-navbar"><span><f:translate id="LLL:EXT:t3sbootstrap/Resources/Private/Language/locallang.xlf:skiplink.navigation" /></span></a>
 </f:if>
-<a class="visually-hidden-focusable skip-link" onClick="removehash()" href="#page-content"><span>Skip to main content</span></a>
-<a class="visually-hidden-focusable skip-link" onClick="removehash()" href="#page-footer"><span>Skip to page footer</span></a>
+<f:if condition="{config.expandedcontentTop.hasContent}">
+<a class="visually-hidden-focusable skip-link" onClick="removehash()" href="#expanded-content-top"><span><f:translate id="LLL:EXT:t3sbootstrap/Resources/Private/Language/locallang.xlf:skiplink.expandedTop" /></span></a>
+</f:if>
+<a class="visually-hidden-focusable skip-link" onClick="removehash()" href="#main-content"><span><f:translate id="LLL:EXT:t3sbootstrap/Resources/Private/Language/locallang.xlf:skiplink.content" /></span></a>
+<f:if condition="{config.expandedcontentBottom.hasContent}">
+<a class="visually-hidden-focusable skip-link" onClick="removehash()" href="#expanded-content-bottom"><span><f:translate id="LLL:EXT:t3sbootstrap/Resources/Private/Language/locallang.xlf:skiplink.expandedBottom" /></span></a>
+</f:if>
+<a class="visually-hidden-focusable skip-link" onClick="removehash()" href="#page-footer"><span><f:translate id="LLL:EXT:t3sbootstrap/Resources/Private/Language/locallang.xlf:skiplink.footer" /></span></a>
 
 <f:asset.css identifier="t3sbs_skiplink">
+/* colour and background both set on purpose: with the theme's link colour on
+   aliceblue the contrast was 4.2:1, below the 4.5:1 that WCAG 1.4.3 asks for
+   text this size - and with a dark theme it was worse. These two are 12.6:1
+   and do not depend on the theme. */
 .skip-link {
 	width: 100%;
 	text-align: center;
 	display: block;
 	padding: 4rem !important;
 	background-color: aliceblue;
+	color: #052c65;
+}
+.skip-link:hover,
+.skip-link:focus {
+	background-color: aliceblue;
+	color: #041d42;
 }
 .skip-link span {
 	padding: .5rem;
@@ -28,6 +58,14 @@ a:focus-visible,
 }
 a.skip-link:focus-visible {
 	outline: none !important;
+}
+/* the jump targets take focus so the next tab continues there - they are not
+   interactive themselves, so they need no focus ring */
+#main-content:focus,
+#page-footer:focus,
+#expanded-content-top:focus,
+#expanded-content-bottom:focus {
+	outline: none;
 }
 </f:asset.css>
 

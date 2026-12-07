@@ -6,7 +6,7 @@
 	t3sbStickyFooter(footerExtraHeight);
 	</f:asset.script>
 </f:if>
-<footer id="page-footer" class="{config.footer.class}">
+<footer id="page-footer" tabindex="-1" class="{config.footer.class}">
 	<f:if condition="{config.footer.sticky}">
 		<f:then>
 			<f:render section="Inside" arguments="{_all}" />

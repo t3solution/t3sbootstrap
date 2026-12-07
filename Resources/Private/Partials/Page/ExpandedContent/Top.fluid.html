@@ -1,5 +1,10 @@
 <html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
-<f:if condition="{config.expandedcontentTop.hasContent}">
+<f:comment>
+	The page title may live in this region, and then it has to appear even when
+	the region itself is empty - otherwise the page loses its h1 for want of a
+	content element. Needs "Expanded Content Top" switched on either way.
+</f:comment>
+<f:if condition="{config.expandedcontentTop.hasContent} || {config.general.pageTitle} == 'expanded'">
 	<f:if condition="{config.expandedcontentTop.container} && {config.expandedcontentTop.container} != 'none'">
 		<f:then>
 			<f:render section="{config.expandedcontentTop.containerposition}" arguments="{_all}" />
@@ -13,7 +18,7 @@
 </html>
 
 <f:section name="Inside">
-<div id="expanded-content-top"{f:if(condition: '{config.expandedcontentTop.class}', then: ' class="{config.expandedcontentTop.class}"')}>
+<div id="expanded-content-top" tabindex="-1" role="region" aria-label="{f:translate(id: 'LLL:EXT:t3sbootstrap/Resources/Private/Language/locallang.xlf:landmark.contentTop')}"{f:if(condition: '{config.expandedcontentTop.class}', then: ' class="{config.expandedcontentTop.class}"')}>
 	<div class="{config.expandedcontentTop.container}">
 		<f:render section="Content" arguments="{_all}" />
 	</div>
@@ -22,14 +27,14 @@
 
 <f:section name="Outside">
 <div class="{config.expandedcontentTop.container}">
-	<div id="expanded-content-top" {f:if(condition: '{config.expandedcontentTop.class}', then: ' class="{config.expandedcontentTop.class}"')}>
+	<div id="expanded-content-top" tabindex="-1" role="region" aria-label="{f:translate(id: 'LLL:EXT:t3sbootstrap/Resources/Private/Language/locallang.xlf:landmark.contentTop')}" {f:if(condition: '{config.expandedcontentTop.class}', then: ' class="{config.expandedcontentTop.class}"')}>
 		<f:render section="Content" arguments="{_all}" />
 	</div>
 </div>
 </f:section>
 
 <f:section name="Default">
-<div id="expanded-content-top"{f:if(condition: '{config.expandedcontentTop.class}', then: ' class="{config.expandedcontentTop.class}"')}>
+<div id="expanded-content-top" tabindex="-1" role="region" aria-label="{f:translate(id: 'LLL:EXT:t3sbootstrap/Resources/Private/Language/locallang.xlf:landmark.contentTop')}"{f:if(condition: '{config.expandedcontentTop.class}', then: ' class="{config.expandedcontentTop.class}"')}>
 	<f:render section="Content" arguments="{_all}" />
 </div>
 </f:section>
