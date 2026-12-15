@@ -4,6 +4,80 @@ Alle nennenswerten Änderungen an `EXT:t3sbootstrap`.
 
 ---
 
+## 5.3.63 — Unterer Zusatzbereich war seit 5.3.62 leer
+
+Betrifft die folgenden Dateien:
+
+```
+CHANGELOG.md
+Classes/Backend/EventListener/PageInfo.php
+Classes/DataProcessing/ConfigProcessor.php
+composer.json
+ext_emconf.php
+releaseNote.pdf
+```
+
+### Behoben — `expandedcontentEnablebottom`
+
+Der untere Zusatzbereich (colPos 21) wurde im Frontend nicht mehr ausgegeben,
+und das Log meldete bei jedem Seitenaufruf:
+
+```
+Undefined array key "expandedcontentEnablebottom" in ConfigProcessor.php
+```
+
+Die Spalte `expandedcontent_enablebottom` gibt es in `ext_tables.sql` und im
+Model, im TCA aber seit 5.3.40 nicht mehr — dort steht ein einziger Schalter
+`expandedcontent_enabletop`, dessen Label „Top & Bottom" nennt. Der
+`ConfigProcessor` las trotzdem einen eigenen Wert für unten.
+
+Aufgefallen ist das erst jetzt, weil 5.3.62 die Konstanten aus den TCA-Spalten
+erzeugt statt per Reflection aus den Model-Properties. Vorher stand in der
+Konfiguration die unaufgelöste Zeichenkette `{$bootstrap.config.…}` — die ist
+nicht leer, also galt der Bereich als eingeschaltet. Mit dem Wegfall der Zeile
+wurde daraus `false`, `hasContent` wurde für unten nie berechnet, und das
+Partial fand nichts zum Anzeigen.
+
+Beide Bereiche folgen jetzt dem einen Schalter, wie es das Label sagt.
+
+Gemeldet von Carsten Hager und in
+[#545](https://github.com/t3solution/t3sbootstrap/issues/545) von max951.
+
+### Behoben — leerer Zusatzbereich auf übersetzten Seiten
+
+`hasContent()` fragte nur nach `pid` und `colPos`. Der
+`FrontendRestrictionContainer` deckt `hidden`, `starttime` und `fe_group` ab,
+die Sprache aber nicht. Auf einer übersetzten Seite meldete die Prüfung deshalb
+auch dann Inhalt, wenn in dieser Sprache nichts in colPos 20 oder 21 lag — der
+Bereich wurde leer ausgegeben, samt Wrapper, Container und seit 5.3.62 samt
+Landmark mit `aria-label`.
+
+Ein schlichter Sprachfilter wäre falsch gewesen: Im Overlay-Modus tragen die
+Inhaltszeilen `sys_language_uid = 0`, danach zu filtern hätte dort *jeden*
+Bereich ausgeblendet. Gefragt wird deshalb nach allen Sprach-IDs, die das
+Frontend überhaupt heranziehen kann: die angeforderte Sprache, die Sprache, in
+der die Datensätze geholt werden, die gesamte Fallback-Kette der Site, die
+Standardsprache und `-1` für „Alle Sprachen“. Die Liste kommt aus dem
+`LanguageAspect`, also aus derselben Quelle, aus der sich auch das Frontend
+bedient.
+
+Enger zu filtern wäre gefährlich: Bei einer Fallback-Kette über mehrere
+Sprachen gibt das Frontend Datensätze einer dritten Sprache aus. Hätte die
+Prüfung die nicht gekannt, wäre ein Bereich mit Inhalt verschwunden — schlimmer
+als der leere Rahmen, der hier behoben wird.
+
+### Entfernt — tote Abfrage in der Seiten-Info
+
+`PageInfo` prüfte `expandedcontent_enablebottom` mit. Das Feld steht seit 5.3.40
+nicht mehr im TCA, die Spalte bleibt also immer 0 — die Bedingung konnte nie
+wahr werden. Sie und die unnötige Spalte im `SELECT` sind entfallen.
+
+Die Spalte selbst bleibt vorerst in `ext_tables.sql` und im Model stehen: Sie zu
+entfernen würde bei jedem Anwender einen Spalten-Löschvorschlag im
+Datenbankvergleich auslösen, und dafür ist in einem Bugfix-Release kein Platz.
+
+---
+
 ## 5.3.62 — KI-Kennzeichnung, Sprunglinks, fremdes SCSS auf Wunsch
 
 Betrifft die folgenden Dateien:
