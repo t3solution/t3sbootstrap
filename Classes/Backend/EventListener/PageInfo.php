@@ -112,7 +112,7 @@ final readonly class PageInfo
 			$infoConfig['footerDisabled'] = true;
 		}
 
-		if (!empty($config['expandedcontent_enabletop']) || !empty($config['expandedcontent_enablebottom'])) {
+		if (!empty($config['expandedcontent_enabletop'])) {
 			$infoConfig['expandedContentEnabled'] = true;
 		}
 		$assignedOptions['infoConfig'] = $infoConfig;
@@ -149,7 +149,7 @@ final readonly class PageInfo
 		$queryBuilder = $this->connectionPool->getQueryBuilderForTable('tx_t3sbootstrap_domain_model_config');
 
 		$result = $queryBuilder
-			->select('jumbotron_enable', 'footer_enable', 'expandedcontent_enabletop', 'expandedcontent_enablebottom')
+			->select('jumbotron_enable', 'footer_enable', 'expandedcontent_enabletop')
 			->from('tx_t3sbootstrap_domain_model_config')
 			->where(
 				$queryBuilder->expr()->eq('deleted', $queryBuilder->createNamedParameter(0, Connection::PARAM_INT)),

@@ -13,6 +13,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\Query\Restriction\FrontendRestrictionContainer;
+use TYPO3\CMS\Core\Context\Context;
 
 class ConfigProcessor implements DataProcessorInterface
 {
@@ -853,19 +854,19 @@ class ConfigProcessor implements DataProcessorInterface
 
 	private function processExpandedContent(array $processedData, array $vars, array $currentPage, object $pageInformation): array
 	{
+		// one TCA switch governs both areas - its label says "Top & Bottom"
+		$enabled = !empty($vars['expandedcontentEnabletop']);
+
 		foreach (['Top' => 'top', 'Bottom' => 'bottom'] as $key => $suffix) {
 			$processedData['config']['expandedcontent' . $key] = [
-				'enable'             => $vars['expandedcontentEnable'    . $suffix],
 				'slide'              => $vars['expandedcontentSlide'     . $suffix],
 				'container'          => $vars['expandedcontentContainer' . $suffix],
 				'containerposition'  => $vars['expandedcontentContainerposition' . $suffix],
 				'class'              => trim($vars['expandedcontentClass' . $suffix] ?? ''),
 			];
 		}
-		// the bottom switch is only available before the `unset` below
-		$enableBottom = !empty($processedData['config']['expandedcontentBottom']['enable']);
-		// is no longer needed
-		unset($processedData['config']['expandedcontentBottom']['enable']);
+		// the layouts read the top key only
+		$processedData['config']['expandedcontentTop']['enable'] = $enabled;
 
 		// with active content slide the content may live on a page further up the rootline
 		$rootLineUids = [];
@@ -878,15 +879,12 @@ class ConfigProcessor implements DataProcessorInterface
 			$rootLineUids = [(int)$currentPage['uid']];
 		}
 
-		if (!empty($processedData['config']['expandedcontentTop']['enable'])) {
-			$pageUids = !empty($processedData['config']['expandedcontentTop']['slide'])
-				? $rootLineUids : [(int)$currentPage['uid']];
-			$processedData['config']['expandedcontentTop']['hasContent'] = $this->hasContent($pageUids, 20);
-		}
-		if ($enableBottom) {
-			$pageUids = !empty($processedData['config']['expandedcontentBottom']['slide'])
-				? $rootLineUids : [(int)$currentPage['uid']];
-			$processedData['config']['expandedcontentBottom']['hasContent'] = $this->hasContent($pageUids, 21);
+		if ($enabled) {
+			foreach (['Top' => 20, 'Bottom' => 21] as $key => $colPos) {
+				$pageUids = !empty($processedData['config']['expandedcontent' . $key]['slide'])
+					? $rootLineUids : [(int)$currentPage['uid']];
+				$processedData['config']['expandedcontent' . $key]['hasContent'] = $this->hasContent($pageUids, $colPos);
+			}
 		}
 
 		return $processedData;
@@ -966,12 +964,23 @@ class ConfigProcessor implements DataProcessorInterface
 
 		$queryBuilder->setRestrictions(GeneralUtility::makeInstance(FrontendRestrictionContainer::class));
 
+		// the rows the frontend may use: the requested language, the one records are
+		// fetched in, every fallback and -1 ("all languages"). Narrower than that and
+		// a translated page could lose a section the frontend does render.
+		$aspect = GeneralUtility::makeInstance(Context::class)->getAspect('language');
+		$languageUids = array_map('intval', array_filter(
+			array_merge([$aspect->getId(), $aspect->getContentId(), 0, -1], $aspect->getFallbackChain()),
+			static fn($id) => is_numeric($id)
+		));
+		$languageUids = array_values(array_unique($languageUids));
+
 		$hasContent = (bool)$queryBuilder
 			->count('uid')
 			->from('tt_content')
 			->where(
 				$queryBuilder->expr()->in('pid', $queryBuilder->createNamedParameter($pageUids, Connection::PARAM_INT_ARRAY)),
-				$queryBuilder->expr()->eq('colPos', $queryBuilder->createNamedParameter($colPos, Connection::PARAM_INT))
+				$queryBuilder->expr()->eq('colPos', $queryBuilder->createNamedParameter($colPos, Connection::PARAM_INT)),
+				$queryBuilder->expr()->in('sys_language_uid', $queryBuilder->createNamedParameter($languageUids, Connection::PARAM_INT_ARRAY))
 			)
 			->executeQuery()
 			->fetchOne();
